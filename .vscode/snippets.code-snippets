@@ -1,0 +1,62 @@
+
+	// Place your A: workspace snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and 
+	// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope 
+	// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is 
+	// used to trigger the snippet and the body will be expanded and inserted. Possible variables are: 
+	// $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders. 
+	// Placeholders with the same ids are connected.
+	// Example:
+	// "Print to console": {
+	// 	"scope": "javascript,typescript",
+	// 	"prefix": "log",
+	// 	"body": [
+	// 		"console.log('$1');",
+	// 		"$2"
+	// 	],
+	// 	"description": "Log output to console"
+	// }
+
+{
+	"snip":{
+		"scope": "jsonc",
+		"prefix": "\"",
+		"body": [
+			"\"$1\":{\n\"scope\": \"javascript, extendscript\",\n\"prefix\": [\"$2\"],\n\"body\": [\"$3\"]\n}"
+		]
+	},
+	"log-to-debug": {
+		"scope": "javascript, extendscript",
+		"prefix": ["$", "log"],
+		"body": [
+			"$.writeln($1); //DEBUG",
+			"$0"
+		],
+		"description": "ExtendScript log"
+	},
+	"for-loop": {
+		"scope": "javascript, extendscript",
+		"prefix": "for",
+		"body": "for(var i = $1; i $2 $3; i$4){\n$0\n};",
+	},
+	"bp": {
+		"scope": "javascript, extendscript",
+		"prefix": "bp",
+		"body": "$.bp();$0"
+	},
+	"callback-fn":{
+	"scope": "javascript, extendscript",
+	"prefix": ["call"],
+	"body": ["function $1(element, index, thisArg){","\t$2","return","};"]
+	},
+
+	"imports":{
+	"scope": "javascript, extendscript",
+	"prefix": ["imp"],
+	"body": ["//@include \"./_includes/imports.jsx\""]
+	},
+	"α":{
+	"scope": "javascript, extendscript",
+	"prefix": ["a, @, about"],
+	"body": ["\u03B1"]
+	}
+}

@@ -1,0 +1,23 @@
+({
+    connectionIP : "10.242.141.88",
+    serverName : "Volumes",
+    shareName : "lublin",
+    linkCreated : false,
+    fotoPath : {
+        win : "\\\\Volumes\\lublin\\_EUROCASH\\EUROCASH FOTO\\",
+        mac : "/Volumes/lublin/_EUROCASH/EUROCASH FOTO/",
+        uri : "file:/Volumes/lublin/_EUROCASH/EUROCASH%20FOTO/"
+    },
+    lib : "\\Volumes\\__rozne\\skrypty\\AA_skryptowe.indl",
+    scriptPath : "C:\\Users\\Kulas\\Documents\\skrypty\\skrypty\\",
+    fsDelimiter : {
+        win : "\\",
+        mac : ":",
+        indd : "/"
+    },
+    accessType : "network" //fs || network ,
+    events : {
+        enabled : []
+    }
+
+})
