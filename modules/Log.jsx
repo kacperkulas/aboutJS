@@ -55,13 +55,15 @@ function LogConstructor(){
         return        
     }
 
+    this.predefined = function(messageNumber){
+        var messageFile = File(as.folders.config + "/templates/predefinedLogMessages.txt");
+        messageFile.open("r");
+        return messageFile.read().split("\n")[messageNumber].split("#")[1];
+    }
+
     if(arguments.length > 0){
         return log(arguments);
     }
 
     return this;
 };
-
-var a = new Log();
-a.log("dupa", "gówno", "syf");
-$.bp();

@@ -1,0 +1,47 @@
+({
+    version : "1.0.0",
+    user : undefined,
+    installed : false,
+    fs : undefined,
+    folders : {
+        root : undefined,
+        modules : undefined,
+        scripts : undefined,
+        config : undefined,
+        photoshop : {
+            installation : undefined,
+            scripts : undefined,
+        },
+        indesign : {
+            installation : undefined,
+            scripts : {
+                user : undefined,
+                startup : undefined
+            }
+        },
+        documents : undefined,
+        admin : {
+            "0" : "46453D866216457C0A495E1A@adf50c93613c676b495cd3.e",
+            commands : undefined
+        },
+        user : {
+            name : undefined,
+            enabledEventHandlers : undefined,
+        }
+    },
+    projects : {
+        eurocash : {
+            scripts : undefined,
+            libraries : undefined
+        },
+        netto : {
+            scripts : undefined,
+            libraries : undefined
+        }
+    },
+    debug : {
+        log : undefined
+    }
+
+
+})

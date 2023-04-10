@@ -2,8 +2,8 @@
 //@targetengine "AboutScript"
 
 
-const α = new AboutScript();
-AboutAd.init();
+const as = new AboutScript();
+
 
 //DEFINICJE KLAS
 /**
@@ -14,8 +14,19 @@ function AboutScript(){
 };
 
 function AboutScriptConstructor(){
-    this.init = function(){
-        
+    this.installed = File(Folder.startupscripts + "/AboutScript.jsx").exists;
+
+    this.init = function(installed = true){
+        switch(installed){
+            case true:
+                var config = evalFile(Folder.asConfig + "/AboutAd.txt");
+                for(p in config){
+                    this[p] = config[p]
+                }
+                break;
+            case false:
+
+        }
     }
 }
 
