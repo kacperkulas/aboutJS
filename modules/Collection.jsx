@@ -1,30 +1,38 @@
-
-function Collection(iterable){
-    var _keys = [];
-    var _values = [];
-    var _items = [];
-}
-
-function CollectionIterator(collection, kind){
-    var _index = 0;
-    var collItrtrObj = {
-        next : function next(){
-            if(_index < collection.items.length){
-                switch(kind){
-                    case "keys" : return collection.keys()[_index++];
-                    case "values" : return collection.values()[_index++];
-                    case "keysandvalues" : return new Array().slice.call(collection.items()[_index++]);
-                    default : throw new Error("TypeError - invalid iterator type.");
-                }
-            }
-        },
-        iterator : function iterator(){
-            return this;
-        },
-        toString : function toString(){
-            return "[object CollectionIterator]";
-        }
+//loadorder:1
+Array.prototype.forEach = function(callback, thisArg){
+    if (!typeof callback == "function"){throw new Error("TypeError - Callback is not a function!")};
+    var _thisArg = thisArg || this;
+    for(var i = 0; i < _thisArg.length; i++){
+      _thisArg[i] = callback(_thisArg[i], i, thisArg);
+      $.bp();      
     };
+    return _thisArg;
+  };                
 
-    return new Object(collItrtrObj);
+function Collection(){
+    return new CollectionConstructor(arguments);
+
+    function CollectionConstructor(){
+        switch(arguments.length > 0){
+            case true:
+
+                function mapArgs(element, index, thisArg){
+                    
+                    return element;
+
+                };
+                var args = arguments;
+                Array.prototype.forEach.call(args, mapArgs, args);
+                this.length = arguments.length;
+                break;
+
+            default:
+                this.length = 0;
+                break;
+        };
+    };
 };
+
+var a = new Collection(1,2,3,4,5);
+$.bp();
+

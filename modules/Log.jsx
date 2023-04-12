@@ -1,4 +1,4 @@
-//@include "./imports.jsx"
+//loadorder:1
 
 function Log(){
     return new LogConstructor();

@@ -1,4 +1,3 @@
-
 ({
     ConstructorError : "Constructor Error! Cannot create new %1 from object: %2.",
     InstallationStart : "Starting installation of AboutScript module.",

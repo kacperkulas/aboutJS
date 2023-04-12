@@ -1,5 +1,5 @@
-
-Array.prototype.map = function map(callback, thisArg){
+//loadorder:0
+Array.prototype.map = function(callback, thisArg){
     if (!typeof callback == "function"){throw new Error("TypeError - Callback is not a function!")};
     var thisArg = this || thisArg;
 
@@ -14,7 +14,7 @@ Array.prototype.map = function map(callback, thisArg){
       return retVal;
     };                
 
-Array.prototype.forEach = function forEach(callback, thisArg){
+Array.prototype.forEach = function(callback, thisArg){
   if (!typeof callback == "function"){throw new Error("TypeError - Callback is not a function!")};
   var _thisArg = this || thisArg;
   for(var i = 0; i < _thisArg.length; i++){
@@ -23,7 +23,7 @@ Array.prototype.forEach = function forEach(callback, thisArg){
   return _thisArg;
 };                
 
-Array.prototype.includes = function _includes(value){
+Array.prototype.includes = function(value){
   for(var i = 0; i < this.length; i++){
     if(this[i] == value){
       return true;
@@ -32,13 +32,12 @@ Array.prototype.includes = function _includes(value){
   return false;
 };
 
-Array.prototype.unique = function _unique(){
-  var self = this;
+Array.prototype.unique = function(){
   var result = new Array();
-  for(var i = 0; i < self.length; i++){
+  for(var i = 0; i < this.length; i++){
     var present = false;
     for(var a = 0; a < result.length; a++){
-      if(self[i] === result[a]){
+      if(this[i] === result[a]){
         present = true;
         break;
       };
@@ -51,8 +50,7 @@ Array.prototype.unique = function _unique(){
   return result;
 };
 
-Array.prototype.indexOf = function _indexOf(element){
-  var self = this;
+Array.prototype.indexOf = function(element){
   for(var i = 0; i < this.length; i++){
       if(this[i] === element){
           return i;

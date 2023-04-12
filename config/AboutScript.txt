@@ -8,11 +8,14 @@
         scripts : undefined,
         config : undefined,
         photoshop : {
-            installation : undefined,
-            scripts : undefined,
+            path : undefined,
+            scripts : {
+                user : undefined,
+                startup : undefined
+            }
         },
         indesign : {
-            installation : undefined,
+            path : undefined,
             scripts : {
                 user : undefined,
                 startup : undefined

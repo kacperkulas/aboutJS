@@ -1,3 +1,4 @@
+//loadorder:0
 Date.prototype.now = function(){
     return new Date().getTime();
 };
