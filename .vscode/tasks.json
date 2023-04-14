@@ -1,0 +1,44 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "echo",
+            "type": "shell",
+            "command": "echo Hello"
+        },
+        {
+            "type": "shell",
+            "command": "taskkill /f /im inDesign.exe /t\r start inDesign.exe",
+            "label": "Restart Indesign",
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": false
+            }
+        },
+        {
+            "type": "shell",
+            "command": "rm \"G:\\adobe\\Adobe%20InDesign%202023\\Scripts\\startup%20scripts\\AboutScript.jsx\" -force\rrm C:\\Users\\Kulas\\Documents\\AboutScript -force -r",
+            "label": "Remove AboutScript",
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": false
+            }
+        },
+        {
+            "label": "Create new Module folders",
+            "type": "shell",
+            "command": [
+                "$name = read-host\n",
+                "$paths = [\"${workspaceFolder}\\modules\\$name\", \"${workspaceFolder}\\modules\\$name\\resources\",  \"${workspaceFolder}\\modules\\$name\\resources\", \"${workspaceFolder}\\modules\\$name\\resources\\config\", \"${workspaceFolder}\\modules\\$name\\resources\\ui\"]\n",
+                "New-Item -Path $paths -ItemType \"Directory\"\n",
+                "New-Item -Path \"${workspaceFolder}\\modules\\$name\" -Name \"$name.jsx\" -ItemType \"File\"\n"
+            ],
+            "problemMatcher": [],
+            "runOptions": {"runOn": }
+        }
+    ]
+}

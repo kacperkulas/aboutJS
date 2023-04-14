@@ -16,3 +16,15 @@ Object.prototype.getValue = function(property){
         default : return null;   
     }
 };
+
+Object.getEmpty = function (name){
+    var obj = {};
+    obj.__proto__ = null;
+    obj.constructor = null;
+    obj.valueOf = function (){
+        return "[object " + name + "]";
+    };
+    delete obj.constructor;
+    delete obj.__proto__;
+    return obj;
+};
