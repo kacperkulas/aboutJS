@@ -1,0 +1,49 @@
+
+    const _dict = (function () {
+        var data = {};
+
+        this._has = function (input) {
+            if (data.hasOwnProperty(input)) {
+                return input;
+            }
+            else {
+                for (k in data) {
+                    if (data[k] == input) {
+                        return k;
+                    };
+                };
+                return false;
+            };
+        };
+
+        return {
+            set: function set(k, v) {
+                if (typeof k != "string" || data.hasOwnProperty(k) == true) {
+                    return false;
+                };
+                data[k] = v;
+                return true;
+            },
+            get: function get(k) {
+                if (data.hasOwnProperty(k)) {
+                    return data[k];
+                };
+                return false;
+            },
+            rmv: function rmv(i) {
+                if (data.hasOwnProperty(i) == true || _dict._has.call(_dict, i) == true) {
+                    delete data[k];
+                }
+            },
+            dmp: function dmp(rd) {
+                rd = rd || ",";
+                var rv = ""
+                for (k in data) {
+                    rv = rv + k + ":" + data[k] + rd;
+                }
+                return rv;
+            }
+
+        };
+
+    })();
