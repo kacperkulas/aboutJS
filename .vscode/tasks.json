@@ -20,25 +20,13 @@
         },
         {
             "type": "shell",
-            "command": "rm \"G:\\adobe\\Adobe%20InDesign%202023\\Scripts\\startup%20scripts\\AboutScript.jsx\" -force\rrm C:\\Users\\Kulas\\Documents\\AboutScript -force -r",
+            "command": ["rm  -path \"G:\\adobe\\Adobe InDesign 2023\\Scripts\\startup%20scripts\\AboutScript.jsx\"\r", "rm \"C:\\Users\\Kulas\\Documents\\aboutScript\" -force -r\r"],
             "label": "Remove AboutScript",
             "problemMatcher": [],
             "group": {
                 "kind": "test",
                 "isDefault": false
             }
-        },
-        {
-            "label": "Create new Module folders",
-            "type": "shell",
-            "command": [
-                "$name = read-host\n",
-                "$paths = [\"${workspaceFolder}\\modules\\$name\", \"${workspaceFolder}\\modules\\$name\\resources\",  \"${workspaceFolder}\\modules\\$name\\resources\", \"${workspaceFolder}\\modules\\$name\\resources\\config\", \"${workspaceFolder}\\modules\\$name\\resources\\ui\"]\n",
-                "New-Item -Path $paths -ItemType \"Directory\"\n",
-                "New-Item -Path \"${workspaceFolder}\\modules\\$name\" -Name \"$name.jsx\" -ItemType \"File\"\n"
-            ],
-            "problemMatcher": [],
-            "runOptions": {"runOn": }
         }
     ]
 }
