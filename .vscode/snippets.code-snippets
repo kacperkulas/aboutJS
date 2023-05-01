@@ -28,10 +28,10 @@
 		"scope": "javascript, extendscript",
 		"prefix": ["$", "log"],
 		"body": [
-			"$.writeln($1); //DEBUG",
+			"aboutJS.log.write($1);\n",
 			"$0"
 		],
-		"description": "ExtendScript log"
+		"description": "aboutJS log"
 	},
 	"for-loop": {
 		"scope": "javascript, extendscript",
@@ -41,7 +41,7 @@
 	"bp": {
 		"scope": "javascript, extendscript",
 		"prefix": "bp",
-		"body": "$.bp();$0"
+		"body": "$.bp();\n$0"
 	},
 	"callback-fn":{
 	"scope": "javascript, extendscript",
@@ -54,9 +54,9 @@
 	"prefix": ["imp"],
 	"body": ["//@include \"./_includes/imports.jsx\""]
 	},
-	"α":{
+	"aboutJS":{
 	"scope": "javascript, extendscript",
-	"prefix": ["a, @, about"],
-	"body": ["\u03B1"]
+	"prefix": ["a","about"],
+	"body": "aboutJS"
 	}
 }

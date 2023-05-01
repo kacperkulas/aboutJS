@@ -1,38 +1,46 @@
-// module.exports.init = function(){
-    
-// };
+module.exports.init = function(debug){
+    debug = debug || false;
+    for(var i = 0; i < builtIns.length; i++){
+        try{
+            aboutJS.require(builtIns[i]);
+        }
+        catch(err){
+            
+        }
 
-function afterInstallInit(){
-    var _md = Folder.myDocuments.fullName;
-    var _instlCfg = File(_md + "/aboutJS/user_config.txt");
-    var JSON = aboutJS.require("JSON");
+    }
 
-    var _o = $.evalFile(_instlCfg);
-    $.bp();
-}
+};
+
+var builtIns = [
+    "polyfills",
+    "JSON",
+    "log",
+    "scripts"
+];
 
 var SystemStatus = {
-    NOT_READY : 0,
-    READY : 1,
-    UPDATE_AVAILABLE : 2
+    NOT_READY: 0,
+    READY: 1,
+    UPDATE_AVAILABLE: 2
 };
 
 var DebugMessages = {
-    config : {
-        ok : "Loaded user configuration.",
-        error : "Error loading user configuration!"
+    config: {
+        ok: "Loaded user configuration.",
+        error: "Error loading user configuration!"
     },
-    coreModules : {
-        ok : "Core module loaded: ",
-        error : "Could not load module :",
-        allOk : "All core modules loaded.",
-        notAll : "CAUTION! Not all core modules could be loaded. See log for more details."
+    coreModules: {
+        ok: "Core module loaded: ",
+        error: "Could not load module :",
+        allOk: "All core modules loaded.",
+        notAll: "CAUTION! Not all core modules could be loaded. See log for more details."
     },
-    init : {
-        started : "Init started.",
-        done : "Init completed in "
+    init: {
+        started: "Init started.",
+        done: "Init completed in "
     },
-    s : "seconds."
+    s: "seconds."
 };
 
 afterInstallInit()

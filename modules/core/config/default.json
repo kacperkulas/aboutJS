@@ -1,0 +1,41 @@
+{
+  "user": {
+    "name" : "",
+    "guid" : "",
+    "projects" : [],
+    "scripts" : {
+        "loadPaths" : [],
+        "listenerTimeout" : 500,
+        "shortcuts" : {
+            "Shift+Ctrl+Space" : "",
+            "F9" : "",
+            "F10" : "",
+            "F11" : "",
+            "F12" : ""
+        }
+    }
+
+  },
+  "indesign": {
+
+  },
+  "aboutJS": {
+    "version" : "1.0.0",
+    "debugMode" : false,
+    "requirePaths" : [
+      "/modules/core",
+      "/modules",
+      "/"
+    ],
+    "cacheIdentifiersExclusions" : ["config/default.json"],
+    "cacheExtensionsExclusions" : [".indl", ".indd", ".txt", ".psd", ".idml"],
+    "socket" : {
+        "listeningPorts" : {
+            "client" : "50000",
+            "server" : "50001"
+        },
+        "ip" : "127.0.0.1",
+        "timeout" : 600
+    }
+  }
+}

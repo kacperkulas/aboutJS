@@ -566,5 +566,5 @@ if (typeof JSON !== "object") {
     }
 }());
 
-module.exports.stringify = this.stringify;
-module.exports.parse = this.parse;
+module.exports.stringify = JSON.stringify;
+module.exports.parse = JSON.parse;

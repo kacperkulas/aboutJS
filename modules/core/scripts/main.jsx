@@ -4,22 +4,19 @@ module.exports.cache.toString = function () {
     return "[scripts Cache]"
 };
 
-var _scriptPaths = [
-    aboutScript.config.folders.projects,
-    aboutScript.config.folders.local
-];
+function getScriptPaths(){
+    var paths = ["/projects/eurocash/scripts"];
+    paths.push.apply(paths, aboutJS.config.user.scripts.loadPaths);
+    return paths;
+}
 
 
-function _getIdentifiers() {
-    var _projects = Folder(aboutScript.config.folders.projects).getFiles().map(function (e, i, t) { return e.name });
-    var _scripts = _projects.map(function (e, i, t) { return Folder(aboutScript.config.folders.projects + "/" + e + "/scripts").getFiles().map(function (e, i, t) { return e.name }) });
-    var _identifiers = [];
-    for (var a = 0; a < _projects.length; a++) {
-        var _projectScripts = _scripts[a].map(function (e, i, t) { return _projects[a] + "/" + e });
-        _identifiers.push.apply(_identifiers, _projectScripts);
-    };
-
-    return _identifiers;
+function getIdentifiers() {
+    var scriptPaths = getScriptPaths();
+    var identifiers = scriptPaths.map(function(e,i,t){
+        var scripts = e.getFiles();
+        
+    })
 }
 
 module.exports.load = function (scriptIdentifier) {
@@ -27,10 +24,10 @@ module.exports.load = function (scriptIdentifier) {
     if (!(scriptIdentifier in module.exports.cache)) {
         if (scriptIdentifier.split("/").length == 2) {
             var _s = scriptIdentifier.split("/")
-            var _path = aboutScript.config.folders.projects + "/" + _s[0] + "/scripts/" + _s[1] + "/main.jsx";
+            var _path = aboutJS.config.folders.projects + "/" + _s[0] + "/scripts/" + _s[1] + "/main.jsx";
             file = File(_path);
             if (file.exists == false) {
-                aboutScript.log("ScriptError - main.jsx does not exist in " + scriptIdentifier);
+                aboutJS.log("ScriptError - main.jsx does not exist in " + scriptIdentifier);
                 throw new Error("ScriptError - main.jsx does not exist in " + scriptIdentifier);
             };
             file.open("r");
@@ -50,7 +47,7 @@ module.exports.load = function (scriptIdentifier) {
                     if (i == _scriptPaths.length - 1) {
                         file = File(scriptIdentifier);
                         if (file.exists == false) {
-                            aboutScript.log("ScriptError - required script could not be loaded: " + scriptIdentifier);
+                            aboutJS.log("ScriptError - required script could not be loaded: " + scriptIdentifier);
                             throw new Error("ScriptError - required script could not be loaded: " + scriptIdentifier);
                         }
                     }
@@ -102,26 +99,8 @@ function Script() {
     this.run = "";
 };
 
-function scriptComboListener(){
 
 
 
-}
 
-function getKeyboardState(_evnt) {
-    _evnt.parent.sleep = 100;
-    var _shift, _ctrl, _alt, _key, _env, _combo;
-    _env = ScriptUI.environment.keyboardState;
-    (_env.shiftKey == true) ? _shift = "Shift+" : _shift = "";
-    (_env.ctrlKey == true) ? _ctrl = "Ctrl+" : _ctrl = "";
-    (_env.altKey == true) ? _alt = "Alt+" : _alt = "";
-    _key = _env.keyName;
 
-    _combo = _shift + _ctrl + _alt + _key;
-
-    if (combos.hasOwnProperty(_combo)) {
-        _evnt.parent.sleep = 500;
-        $.writeln(combos[_combo]);
-    }
-
-};

@@ -5,6 +5,7 @@
     "version": "0.2.0",
     
     "configurations": [
+
     
 
         
@@ -28,10 +29,19 @@
     {
         "type": "extendscript-debug",
         "request": "attach",
-        "name": "Attach to Indesign (AboutScript)",
-        "engineName": "AboutScript",
-        "hostAppSpecifier": "indesign-18.064"
+        "name": "Attach to Indesign (aboutJS)",
+        "engineName": "aboutJS",
+        "hostAppSpecifier": "indesign-18.064",
+        "suppressMultipleSessionWarning": true,
+        "presentation": {
+            "hidden": false,
+            "group": "aboutJS DEBUGGING",
+            "order": 1
+        },
+        "internalConsoleOptions": "openOnSessionStart",
+        
     }
+        
 
     ]
 }

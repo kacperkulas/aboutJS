@@ -1,5 +1,9 @@
 
-module.exports.main = function(){
+/**
+ * IIFE containing polyfills and shims for native objects. Not callable!
+ * @returns {}
+ */
+module.exports = function(){
 
     var _g = $.global;
 
@@ -24,7 +28,9 @@ module.exports.main = function(){
       if (!typeof callback == "function") { throw new Error("TypeError - Callback is not a function!") };
       var _thisArg = this || thisArg;
       for (var i = 0; i < _thisArg.length; i++) {
-        _thisArg[i] = callback(_thisArg[i], i, thisArg);
+        var value = callback(_thisArg[i], i, thisArg);
+        if (value === undefined){ continue }
+        else { _thisArg[i] = value };
       };
       return _thisArg;
     };
@@ -64,6 +70,55 @@ module.exports.main = function(){
       };
       return -1;
     };
+
+    Array.prototype.whose = function F(/*obj|fct*/condition)
+//--------------------------------------
+// Note: support nested objs (see Example 1 below)
+{
+    // Default test function (cached)
+    // ---
+    F.OBJ_TEST || (F.OBJ_TEST = function T(t,o)
+        {
+        var r = 1,
+            k;
+ 
+        for( k in o )
+            {
+            if( !o.hasOwnProperty(k) ) continue;
+            r = ( 'object' == typeof o[k] ) ?
+                T(t[k],o[k]) :
+                +(t[k] == o[k]);
+            if( !r ) break;
+            }
+        return r;
+        });
+ 
+    // Vars
+    // ---
+    var fCond = 'function'==typeof condition || (condition instanceof Function),
+        oCond = fCond ? undefined : condition,
+        n = this.length,
+        z = 0,
+        i;
+ 
+    // Do we use the default function?
+    // ---
+    fCond = fCond ? condition : F.OBJ_TEST;
+ 
+    // Processing...
+    // ---
+    for( i=0 ; i < n ; ++i )
+        fCond(this[i],oCond) && (this[z++] = this[i]);
+ 
+    this.length = z;
+    fCond = oCond = null;
+ 
+    // Will allow compound calls :-)
+    // ---
+    return this;
+};
+
+
     
     /////////////////////////////////////////////   OBJECT   //////////////////////////////////////////////////////
     
@@ -100,5 +155,5 @@ module.exports.main = function(){
     
 
 
-};
+}();
 

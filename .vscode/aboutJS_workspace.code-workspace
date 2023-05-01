@@ -5,6 +5,8 @@
 		}
 	],
 	"settings": {
-		"files.autoSave": "onWindowChange"
+		"files.autoSave": "onWindowChange",
+		"extendscript.scriptEvaluation.bringTargetApplicationToFront": true,
+		"extendscript.scriptEvaluation.highlightErrorLines": false
 	}
 }

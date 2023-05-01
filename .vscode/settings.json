@@ -1,0 +1,8 @@
+{
+    "extendscript.scriptEvaluation.bringTargetApplicationToFront": true,
+    "extendscript.scriptEvaluation.showResultMessages": true,
+    "extendscript.scriptEvaluation.highlightErrorLines": true,
+    "extendscript.advanced.applicationSpecifierOverrides": [
+
+    ]
+}

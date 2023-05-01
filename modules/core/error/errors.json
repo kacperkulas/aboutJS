@@ -1,0 +1,25 @@
+{
+    "ResolveError": {
+        "enums" : {
+            "INVALID_PATH": "Identifier could not be resolved to a valid path.",
+            "NO_FILE": "File does not exist."
+        },
+        "args":[
+            {
+                "name": "modulePath",
+                "optional": true,
+                "default": "__fileName"
+            },
+            {
+                "name": "resolvedPath",
+                "optional": false
+            },
+            {
+                "name": "line",
+                "optional": true,
+                "default": "$.line"
+            }
+        ],
+        "logging": true
+    }
+}
