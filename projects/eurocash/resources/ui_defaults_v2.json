@@ -1,0 +1,13 @@
+{
+    "window":{
+        "constructor":{
+            "method":"new",
+            "args":["palette"]    
+        },
+        "properties":{
+            "justify": "left",
+            "text": "aboutJS | Edycja Elementu",
+            "preferredSize.width"
+        }
+    }
+}

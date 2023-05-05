@@ -4,19 +4,21 @@ var JSON = aboutJS.require("JSON");
 
 var ConfigFile = {
     DEFAULT: aboutJS.require.resolve("/config/default.json"),
-    LOCAL: Folder.myDocuments.fullName + "/aboutJS/user_config.json"
+    LOCAL: __local+"/user_config.json"
 };
 
 var Config = (function(){
 
-    var _stringData = function(){
+    var _stringData;
+
+    var _getData = function(){
         if(!(File(ConfigFile.LOCAL).exists)){
             var _def = File(ConfigFile.DEFAULT);
             _def.open("r");
             var _defstr = _def.read();
             _def.close();
             var temp = JSON.parse(_defstr);
-            putValues(temp);
+            putUserValues(temp);
             _defstr = JSON.stringify(temp);
             var _loc = File(ConfigFile.LOCAL);
             _loc.open("w");
@@ -28,18 +30,20 @@ var Config = (function(){
         var _data = _file.read();
         _file.close();
         return _data;
-    }();
+    };
 
-    function putValues(config){
+    
+    function putUserValues(config){
         config.user.name = app.userAdobeId.split("@")[0];
         config.user.guid = app.userGuid;
         config.user.fs = File.fs.substring(0,3).toLowerCase();
-        config.indesign.serial = app.serialNumber;
+        //config.indesign.serial = app.serialNumber;
         config.indesign.scriptsFolder = app.scriptPreferences.scriptsFolder.fullName;
         config.indesign.startupScriptsFolder = app.filePath + "/Scripts/startup scripts";
         return;
     }
-
+    
+    _stringData = _getData();
 
     function load(){
         function reviver(k,v){
@@ -74,6 +78,8 @@ var Config = (function(){
 
     function reload(){
         delete aboutJS.config;
+        delete aboutJS.modules.config.data;
+        _stringData = _getData();
         aboutJS.config = load();
         return $.writeln("Configuration reloaded.")
     }

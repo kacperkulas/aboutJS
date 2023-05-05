@@ -214,10 +214,10 @@ if (typeof JSON !== "object") {
 
     function quote(string) {
 
-// If the string contains no control characters, no quote characters, and no
-// backslash characters, then we can safely slap some quotes around it.
-// Otherwise we must also replace the offending characters with safe escape
-// sequences.
+        // If the string contains no control characters, no quote characters, and no
+        // backslash characters, then we can safely slap some quotes around it.
+        // Otherwise we must also replace the offending characters with safe escape
+        // sequences.
 
         rx_escapable.lastIndex = 0;
         return rx_escapable.test(string)
@@ -231,17 +231,17 @@ if (typeof JSON !== "object") {
     }
 
 
-// This variable is initialized with an empty array every time
-// JSON.stringify() is invoked and checked by the str() function. It's
-// used to keep references to object structures and capture cyclic
-// objects. Every new object is checked for its existence in this
-// array. If it's found it means the JSON object is cyclic and we have
-// to stop execution and throw a TypeError accordingly the ECMA262
-// (see NOTE 1 by the link https://tc39.es/ecma262/#sec-json.stringify).
+    // This variable is initialized with an empty array every time
+    // JSON.stringify() is invoked and checked by the str() function. It's
+    // used to keep references to object structures and capture cyclic
+    // objects. Every new object is checked for its existence in this
+    // array. If it's found it means the JSON object is cyclic and we have
+    // to stop execution and throw a TypeError accordingly the ECMA262
+    // (see NOTE 1 by the link https://tc39.es/ecma262/#sec-json.stringify).
 
     var seen;
 
-// Emulate [].includes(). It's actual for old-fashioned JScript.
+    // Emulate [].includes(). It's actual for old-fashioned JScript.
 
     function includes(array, value) {
         var i;
@@ -256,7 +256,7 @@ if (typeof JSON !== "object") {
 
     function str(key, holder) {
 
-// Produce a string from holder[key].
+        // Produce a string from holder[key].
 
         var i;          // The loop counter.
         var k;          // The member key.
@@ -266,7 +266,7 @@ if (typeof JSON !== "object") {
         var partial;
         var value = holder[key];
 
-// If the value has a toJSON method, call it to obtain a replacement value.
+        // If the value has a toJSON method, call it to obtain a replacement value.
 
         if (
             value
@@ -276,143 +276,143 @@ if (typeof JSON !== "object") {
             value = value.toJSON(key);
         }
 
-// If we were called with a replacer function, then call the replacer to
-// obtain a replacement value.
+        // If we were called with a replacer function, then call the replacer to
+        // obtain a replacement value.
 
         if (typeof rep === "function") {
             value = rep.call(holder, key, value);
         }
 
-// What happens next depends on the value's type.
+        // What happens next depends on the value's type.
 
         switch (typeof value) {
-        case "string":
-            return quote(value);
+            case "string":
+                return quote(value);
 
-        case "number":
+            case "number":
 
-// JSON numbers must be finite. Encode non-finite numbers as null.
+                // JSON numbers must be finite. Encode non-finite numbers as null.
 
-            return (isFinite(value))
-                ? String(value)
-                : "null";
+                return (isFinite(value))
+                    ? String(value)
+                    : "null";
 
-        case "boolean":
-        case "null":
+            case "boolean":
+            case "null":
 
-// If the value is a boolean or null, convert it to a string. Note:
-// typeof null does not produce "null". The case is included here in
-// the remote chance that this gets fixed someday.
+                // If the value is a boolean or null, convert it to a string. Note:
+                // typeof null does not produce "null". The case is included here in
+                // the remote chance that this gets fixed someday.
 
-            return String(value);
+                return String(value);
 
-// If the type is "object", we might be dealing with an object or an array or
-// null.
+            // If the type is "object", we might be dealing with an object or an array or
+            // null.
 
-        case "object":
+            case "object":
 
-// Due to a specification blunder in ECMAScript, typeof null is "object",
-// so watch out for that case.
+                // Due to a specification blunder in ECMAScript, typeof null is "object",
+                // so watch out for that case.
 
-            if (!value) {
-                return "null";
-            }
-
-// Check the value is not circular object. Otherwise throw TypeError.
-
-            if (includes(seen, value)) {
-                throw new TypeError("Converting circular structure to JSON");
-            }
-
-// Keep the value for the further check on circular references.
-
-            seen.push(value);
-
-// Make an array to hold the partial results of stringifying this object value.
-
-            gap += indent;
-            partial = [];
-
-// Is the value an array?
-
-            if (Object.prototype.toString.apply(value) === "[object Array]") {
-
-// The value is an array. Stringify every element. Use null as a placeholder
-// for non-JSON values.
-
-                length = value.length;
-                for (i = 0; i < length; i += 1) {
-                    partial[i] = str(i, value) || "null";
+                if (!value) {
+                    return "null";
                 }
 
-// Join all of the elements together, separated with commas, and wrap them in
-// brackets.
+                // Check the value is not circular object. Otherwise throw TypeError.
+
+                if (includes(seen, value)) {
+                    throw new TypeError("Converting circular structure to JSON");
+                }
+
+                // Keep the value for the further check on circular references.
+
+                seen.push(value);
+
+                // Make an array to hold the partial results of stringifying this object value.
+
+                gap += indent;
+                partial = [];
+
+                // Is the value an array?
+
+                if (Object.prototype.toString.apply(value) === "[object Array]") {
+
+                    // The value is an array. Stringify every element. Use null as a placeholder
+                    // for non-JSON values.
+
+                    length = value.length;
+                    for (i = 0; i < length; i += 1) {
+                        partial[i] = str(i, value) || "null";
+                    }
+
+                    // Join all of the elements together, separated with commas, and wrap them in
+                    // brackets.
+
+                    v = partial.length === 0
+                        ? "[]"
+                        : gap
+                            ? (
+                                "[\n"
+                                + gap
+                                + partial.join(",\n" + gap)
+                                + "\n"
+                                + mind
+                                + "]"
+                            )
+                            : "[" + partial.join(",") + "]";
+                    gap = mind;
+                    return v;
+                }
+
+                // If the replacer is an array, use it to select the members to be stringified.
+
+                if (rep && typeof rep === "object") {
+                    length = rep.length;
+                    for (i = 0; i < length; i += 1) {
+                        if (typeof rep[i] === "string") {
+                            k = rep[i];
+                            v = str(k, value);
+                            if (v) {
+                                partial.push(quote(k) + (
+                                    (gap)
+                                        ? ": "
+                                        : ":"
+                                ) + v);
+                            }
+                        }
+                    }
+                } else {
+
+                    // Otherwise, iterate through all of the keys in the object.
+
+                    for (k in value) {
+                        if (Object.prototype.hasOwnProperty.call(value, k)) {
+                            v = str(k, value);
+                            if (v) {
+                                partial.push(quote(k) + (
+                                    (gap)
+                                        ? ": "
+                                        : ":"
+                                ) + v);
+                            }
+                        }
+                    }
+                }
+
+                // Join all of the member texts together, separated with commas,
+                // and wrap them in braces.
 
                 v = partial.length === 0
-                    ? "[]"
+                    ? "{}"
                     : gap
-                        ? (
-                            "[\n"
-                            + gap
-                            + partial.join(",\n" + gap)
-                            + "\n"
-                            + mind
-                            + "]"
-                        )
-                        : "[" + partial.join(",") + "]";
+                        ? "{\n" + gap + partial.join(",\n" + gap) + "\n" + mind + "}"
+                        : "{" + partial.join(",") + "}";
                 gap = mind;
                 return v;
-            }
-
-// If the replacer is an array, use it to select the members to be stringified.
-
-            if (rep && typeof rep === "object") {
-                length = rep.length;
-                for (i = 0; i < length; i += 1) {
-                    if (typeof rep[i] === "string") {
-                        k = rep[i];
-                        v = str(k, value);
-                        if (v) {
-                            partial.push(quote(k) + (
-                                (gap)
-                                    ? ": "
-                                    : ":"
-                            ) + v);
-                        }
-                    }
-                }
-            } else {
-
-// Otherwise, iterate through all of the keys in the object.
-
-                for (k in value) {
-                    if (Object.prototype.hasOwnProperty.call(value, k)) {
-                        v = str(k, value);
-                        if (v) {
-                            partial.push(quote(k) + (
-                                (gap)
-                                    ? ": "
-                                    : ":"
-                            ) + v);
-                        }
-                    }
-                }
-            }
-
-// Join all of the member texts together, separated with commas,
-// and wrap them in braces.
-
-            v = partial.length === 0
-                ? "{}"
-                : gap
-                    ? "{\n" + gap + partial.join(",\n" + gap) + "\n" + mind + "}"
-                    : "{" + partial.join(",") + "}";
-            gap = mind;
-            return v;
         }
     }
 
-// If the JSON object does not yet have a stringify method, give it one.
+    // If the JSON object does not yet have a stringify method, give it one.
 
     if (typeof JSON.stringify !== "function") {
         meta = {    // table of character substitutions
@@ -426,32 +426,32 @@ if (typeof JSON !== "object") {
         };
         JSON.stringify = function (value, replacer, space) {
 
-// The stringify method takes a value and an optional replacer, and an optional
-// space parameter, and returns a JSON text. The replacer can be a function
-// that can replace values, or an array of strings that will select the keys.
-// A default replacer method can be provided. Use of the space parameter can
-// produce text that is more easily readable.
+            // The stringify method takes a value and an optional replacer, and an optional
+            // space parameter, and returns a JSON text. The replacer can be a function
+            // that can replace values, or an array of strings that will select the keys.
+            // A default replacer method can be provided. Use of the space parameter can
+            // produce text that is more easily readable.
 
             var i;
             gap = "";
             indent = "";
 
-// If the space parameter is a number, make an indent string containing that
-// many spaces.
+            // If the space parameter is a number, make an indent string containing that
+            // many spaces.
 
             if (typeof space === "number") {
                 for (i = 0; i < space; i += 1) {
                     indent += " ";
                 }
 
-// If the space parameter is a string, it will be used as the indent string.
+                // If the space parameter is a string, it will be used as the indent string.
 
             } else if (typeof space === "string") {
                 indent = space;
             }
 
-// If there is a replacer, it must be a function or an array.
-// Otherwise, throw an error.
+            // If there is a replacer, it must be a function or an array.
+            // Otherwise, throw an error.
 
             rep = replacer;
             if (replacer && typeof replacer !== "function" && (
@@ -461,32 +461,32 @@ if (typeof JSON !== "object") {
                 throw new Error("JSON.stringify");
             }
 
-// Initialize the reference keeper.
+            // Initialize the reference keeper.
 
             seen = [];
 
-// Make a fake root object containing our value under the key of "".
-// Return the result of stringifying the value.
+            // Make a fake root object containing our value under the key of "".
+            // Return the result of stringifying the value.
 
-            return str("", {"": value});
+            return str("", { "": value });
         };
     }
 
 
-// If the JSON object does not yet have a parse method, give it one.
+    // If the JSON object does not yet have a parse method, give it one.
 
     if (typeof JSON.parse !== "function") {
         JSON.parse = function (text, reviver) {
 
-// The parse method takes a text and an optional reviver function, and returns
-// a JavaScript value if the text is a valid JSON text.
+            // The parse method takes a text and an optional reviver function, and returns
+            // a JavaScript value if the text is a valid JSON text.
 
             var j;
 
             function walk(holder, key) {
 
-// The walk method is used to recursively walk the resulting structure so
-// that modifications can be made.
+                // The walk method is used to recursively walk the resulting structure so
+                // that modifications can be made.
 
                 var k;
                 var v;
@@ -507,9 +507,9 @@ if (typeof JSON !== "object") {
             }
 
 
-// Parsing happens in four stages. In the first stage, we replace certain
-// Unicode characters with escape sequences. JavaScript handles many characters
-// incorrectly, either silently deleting them, or treating them as line endings.
+            // Parsing happens in four stages. In the first stage, we replace certain
+            // Unicode characters with escape sequences. JavaScript handles many characters
+            // incorrectly, either silently deleting them, or treating them as line endings.
 
             text = String(text);
             rx_dangerous.lastIndex = 0;
@@ -522,18 +522,18 @@ if (typeof JSON !== "object") {
                 });
             }
 
-// In the second stage, we run the text against regular expressions that look
-// for non-JSON patterns. We are especially concerned with "()" and "new"
-// because they can cause invocation, and "=" because it can cause mutation.
-// But just to be safe, we want to reject all unexpected forms.
+            // In the second stage, we run the text against regular expressions that look
+            // for non-JSON patterns. We are especially concerned with "()" and "new"
+            // because they can cause invocation, and "=" because it can cause mutation.
+            // But just to be safe, we want to reject all unexpected forms.
 
-// We split the second stage into 4 regexp operations in order to work around
-// crippling inefficiencies in IE's and Safari's regexp engines. First we
-// replace the JSON backslash pairs with "@" (a non-JSON character). Second, we
-// replace all simple value tokens with "]" characters. Third, we delete all
-// open brackets that follow a colon or comma or that begin the text. Finally,
-// we look to see that the remaining characters are only whitespace or "]" or
-// "," or ":" or "{" or "}". If that is so, then the text is safe for eval.
+            // We split the second stage into 4 regexp operations in order to work around
+            // crippling inefficiencies in IE's and Safari's regexp engines. First we
+            // replace the JSON backslash pairs with "@" (a non-JSON character). Second, we
+            // replace all simple value tokens with "]" characters. Third, we delete all
+            // open brackets that follow a colon or comma or that begin the text. Finally,
+            // we look to see that the remaining characters are only whitespace or "]" or
+            // "," or ":" or "{" or "}". If that is so, then the text is safe for eval.
 
             if (
                 rx_one.test(
@@ -544,22 +544,22 @@ if (typeof JSON !== "object") {
                 )
             ) {
 
-// In the third stage we use the eval function to compile the text into a
-// JavaScript structure. The "{" operator is subject to a syntactic ambiguity
-// in JavaScript: it can begin a block or an object literal. We wrap the text
-// in parens to eliminate the ambiguity.
+                // In the third stage we use the eval function to compile the text into a
+                // JavaScript structure. The "{" operator is subject to a syntactic ambiguity
+                // in JavaScript: it can begin a block or an object literal. We wrap the text
+                // in parens to eliminate the ambiguity.
 
                 j = eval("(" + text + ")");
 
-// In the optional fourth stage, we recursively walk the new structure, passing
-// each name/value pair to a reviver function for possible transformation.
+                // In the optional fourth stage, we recursively walk the new structure, passing
+                // each name/value pair to a reviver function for possible transformation.
 
                 return (typeof reviver === "function")
-                    ? walk({"": j}, "")
+                    ? walk({ "": j }, "")
                     : j;
             }
 
-// If the text is not JSON parseable, then a SyntaxError is thrown.
+            // If the text is not JSON parseable, then a SyntaxError is thrown.
 
             throw new SyntaxError("JSON.parse");
         };
@@ -568,3 +568,53 @@ if (typeof JSON !== "object") {
 
 module.exports.stringify = JSON.stringify;
 module.exports.parse = JSON.parse;
+
+
+/**
+ *Zapisuje strukturę obiektu do pliku JSON. Plik zapisuje się w folderze __local.
+ * @param {object} inddObject dowolny istniejący obiekt JavaScript.
+ * @return {undefined} 
+ */
+function jsonify(inddObject) {
+    var sessionName = new String("/" + inddObject.constructor.name + "_" + Date.now() + ".json");
+    var JSON = aboutJS.require("JSON");
+    aboutJS.require("polyfills");
+    var sessionCache = [];
+    var resultString, key, lastkey, currentkey;
+    key = ".";
+    try {
+        resultString = JSON.stringify(inddObject, function (k, v) {
+             currentkey = k;
+             $.writeln(key+" -> "+ k);
+             $.sleep(80);
+           
+            if (typeof v === "object" && v !== null) {
+               
+                if (sessionCache.indexOf(v)!==-1){
+                    key = key.substring(0, key.lastIndexOf(lastkey))
+                    return;
+                };
+                if(lastkey!=k){key = key+"."+k}
+                sessionCache.push(v);
+                lastkey = k;
+            }
+            return v;
+        });
+    }
+    catch (err) {
+        aboutJS.log("ERROR");
+        aboutJS.log([err, "in JSON.jsonify(): ", sessionName],["source: ", key+"."+currentkey],["last object in cache: ", sessionCache.pop()]);
+        aboutJS.log("DIVIDER");
+       resultString = resultString + "\n\nUnexpected end of proces..."
+    };
+    delete sessionCache;
+    if(resultString=="undefined\n\nUnexpected end of proces..."){return}
+    var resultFile = File(__local + sessionName);
+    resultFile.open("w");
+    resultFile.write(resultString);
+    resultFile.close();
+    $.writeln(inddObject.toString() + " JSONified! Output file: " + sessionName);
+    return;
+};
+
+module.exports.jsonify = jsonify;

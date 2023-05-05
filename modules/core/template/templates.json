@@ -1,0 +1,23 @@
+{
+    "templates":[
+        [":as:", "app.activeDocument.selection"],
+        [":as0:", "app.activeDocument.selection[0]"],
+        [":ad:", "app.activeDocument"],
+        [":root:", "__root"],
+        [":dir:","__dirname"],
+        [":ens:","\"\\x03\""],
+        [":0:","arguments[0]"],
+        [":1:","arguments[1]"],
+        [":2:","arguments[2]"],
+        [":3:","arguments[3]"],
+        [":4:","arguments[4]"],
+        [":5:","arguments[5]"],
+        [":6:","arguments[6]"],
+        [":7:","arguments[7]"],
+        [":8:","arguments[8]"],
+        [":9:","arguments[9]"],
+        [":modg:","app.activeDocument.groups.everyItem().getElements().whose({name:\"grupaModul\"})"],
+        [":cen:","app.activeDocument.groups.everyItem().getElements().whose({name:\"ECDCenowka\"})"]
+
+    ]
+}

@@ -2,6 +2,13 @@ aboutJS.require("polyfills")
 var log = aboutJS.require("log");
 
 
+/**
+ * Description
+ * @type {Collection};
+ * @class 
+ * @param {any} function(
+ * @returns {any}
+ */
 var Collection = (function(){
 
     var iteratorIndex = 0;

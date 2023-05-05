@@ -1,15 +1,19 @@
 
 /**
- * IIFE containing polyfills and shims for native objects. Not callable!
+ * IIFE zawierające polyfille do natywnych obiektów. 
+ * @see "Monkey-Patching" :)
  * @returns {}
+ * 
  */
+
+
 module.exports = function () {
 
   var _g = $.global;
 
   /////////////////////////////////////////////   ARRAY   //////////////////////////////////////////////////////
 
-  Array.prototype.map = function (callback, thisArg) {
+  _g.Array.prototype.map = function (callback, thisArg) {
     if (!typeof callback == "function") { throw new Error("TypeError - Callback is not a function!") };
     if (typeof thisArg === "undefined") { thisArg = this }
     var retVal = [];
@@ -19,7 +23,7 @@ module.exports = function () {
     return retVal;
   };
 
-  Array.prototype.forEach = function (callback, thisArg) {
+  _g.Array.prototype.forEach = function (callback, thisArg) {
     if (!typeof callback == "function") { throw new Error("TypeError - Callback is not a function!") };
     if (typeof thisArg === "undefined") { thisArg = this }
     for (var i = 0; i < thisArg.length; i++) {
@@ -28,14 +32,14 @@ module.exports = function () {
     };
   };
 
-  Array.prototype.includes = function (value) {
+  _g.Array.prototype.includes = function (value) {
     for (var i = 0; i < this.length; i++) {
       if (this[i] == value) { return true; }
     }
     return false;
   };
 
-  Array.prototype.unique = function () {
+  _g.Array.prototype.unique = function () {
     var _result = []; var has = false;
     for (var i = 0; i < this.length; i++) {
       var _curr = this[i];
@@ -48,13 +52,13 @@ module.exports = function () {
     return _result;
   };
 
-  Array.prototype.remove = function (from, to) {
+  _g.Array.prototype.remove = function (from, to) {
     var rest = this.slice((to || from) + 1 || this.length);
     this.length = from < 0 ? this.length + from : from;
     return this.push.apply(this, rest);
   };
 
-  Array.prototype.indexOf = function (element) {
+  _g.Array.prototype.indexOf = function (element) {
     for (var i = 0; i < this.length; i++) {
       if (this[i] === element) {
         return i;
@@ -63,7 +67,7 @@ module.exports = function () {
     return -1;
   };
 
-  Array.prototype.whose = function F(/*obj|fct*/condition)
+  _g.Array.prototype.whose = function F(/*obj|fct*/condition)
   //--------------------------------------
   // Note: support nested objs (see Example 1 below)
   {
@@ -112,44 +116,44 @@ module.exports = function () {
 
   /////////////////////////////////////////////   OBJECT   //////////////////////////////////////////////////////
 
-  Object.prototype.setPrototypeOf = function setPrototypeOf(object, proto) {
+  _g.Object.prototype.setPrototypeOf = function setPrototypeOf(object, proto) {
     object.__proto__ = proto;
     return object;
   };
 
-  Object.prototype.setProperty = function (property, value) {
+  _g.Object.prototype.setProperty = function (property, value) {
     switch (this.hasOwnProperty(property)) {
       case true: return this[property] = value;
       default: return undefined;
     }
   };
 
-  Object.prototype.getValue = function (property) {
+  _g.Object.prototype.getValue = function (property) {
     switch (this.hasOwnProperty(property)) {
       case true: return this[property];
       default: return null;
     }
   };
 
-  Object.keys = function (object) {
+  _g.Object.keys = function (object) {
     var _keys = [];
     for (p in object) { if (object.hasOwnProperty(p)) { _keys.push(p) } };
     return _keys;
   };
 
-  Object.values = function (object) {
+  _g.Object.values = function (object) {
     var _vals = [];
     for (p in object) { if (object.hasOwnProperty(p)) { _vals.push(object[p]) } };
     return _vals;
   };
 
-  Object.entries = function (object) {
+  _g.Object.entries = function (object) {
     var _entrs = [];
     for (p in object) { if (object.hasOwnProperty(p)) { _entrs.push([p, object[p]]) } };
     return _entrs;
   };
 
-  Object.assign = function (target) {
+  _g.Object.assign = function (target) {
     for (var i = 1; i < arguments.length; i++) {
       for (p in arguments[i]) {
         if (arguments[i].hasOwnProperty(p)) { target[p] = arguments[i][p] }
@@ -158,7 +162,7 @@ module.exports = function () {
     return target
   };
 
-  Object.create = function (prototype) {
+  _g.Object.create = function (prototype) {
     var _creature = { __proto__: prototype };
     switch (prototype) {
       case null:
@@ -181,13 +185,18 @@ module.exports = function () {
 
   ///////////////////////////////////////////// STRING /////////////////////////////////////////////////////
 
-  String.prototype.includes = function (value) {
+  _g.String.prototype.includes = function (value) {
     return (this.indexOf(value) !== -1);
   };
 
-  String.prototype.remove = function (value) {
+  _g.String.prototype.remove = function (value) {
     return this.replace(new RegExp(value, "gm"), "");
   };
+
+  
+
+  
+  _g.String.EMPTY = "\f";
 
 
 

@@ -1,0 +1,19 @@
+{
+    "grupaModul":{
+
+    },
+
+    "cenaNetto":{
+        "constructor.name":"TextFrame",
+        "editables":[
+            {
+                "name":"cenaNetto",
+                "reference":"@pageitem.contents.substring(0,@pageitem.contents.indexOf(\"\\uFFFC\"))",
+                "replacement":"@value"
+            }
+        ]
+        "selectors":{
+            
+        }
+    }
+}

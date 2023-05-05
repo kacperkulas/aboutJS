@@ -7,6 +7,12 @@
 	"settings": {
 		"files.autoSave": "onWindowChange",
 		"extendscript.scriptEvaluation.bringTargetApplicationToFront": true,
-		"extendscript.scriptEvaluation.highlightErrorLines": false
+		"extendscript.scriptEvaluation.highlightErrorLines": false,
+		"typescript.disableAutomaticTypeAcquisition": true,
+		"typescript.tsdk": "F:\\Creative Cloud Libraries\\Creative Cloud Files\\aboutJS",
+		"typescript.workspaceSymbols.scope": "currentProject",
+		"js/ts.implicitProjectConfig.target": "ES3",
+		"js/ts.implicitProjectConfig.module": "CommonJS",
+		"typescript.preferences.includePackageJsonAutoImports": "off"
 	}
 }

@@ -51,12 +51,18 @@
 
 	"imports":{
 	"scope": "javascript, extendscript",
-	"prefix": ["imp"],
-	"body": ["//@include \"./_includes/imports.jsx\""]
+	"prefix": ["imp, re"],
+	"body": ["aboutJS.require(\"$1\");"]
 	},
-	"aboutJS":{
+	"resolve":{
 	"scope": "javascript, extendscript",
-	"prefix": ["a","about"],
-	"body": "aboutJS"
+	"prefix": ["res"],
+	"body": "aboutJS.require.resolve(\"$1\");"
+	},
+	"template":{
+	"scope": "json, jsonc",
+	"prefix": ["t"],
+	"body": ["[\":$1:\",\"$2\"]"]
 	}
+
 }

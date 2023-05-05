@@ -1,0 +1,41 @@
+{
+  "id": "eurocash",
+  "prefix": "ECD",
+  "name": "Eurocash Delivery",
+  "libraries": ["./resources/AA_skryptowe.indl"],
+  "documents": "",
+  "scripts": ["./scripts/autoMaster"],
+  "indesign": {
+    "pageItemEditors": {
+      "cenowkaReklama": "",
+      "grupaModul": "",
+      "foto1": "",
+      "foto2": ""
+    },
+    "processes": {
+      "autoMaster": {
+        "name": "Auto Master",
+        "type": "batch",
+        "main": "./scripts/autoMaster/main.jsx",
+        "preflight": "./scripts/autoMaster/preflight.jsx",
+        "library": "./resources/AA_skryptowe.indl",
+        "description": "Automatyczna obsługa gazetki po scaleniu danych.",
+        "steps": [
+          "Wybór docelowego stylu z listy.",
+          "Zamiana stylów w gazecie.",
+          "Usuwanie wszystkich wystąpień BOM",
+          "Zamiana 'BRUTTO' na 'BRUTTO\\KG' jeśli uwagi zawierają informację.",
+          "Usuwanie ramki z uwagami jeśli jest pusta.",
+          "Zamiana ']' na ', różne rodzaje' w ramce opisu.",
+          "Zamiana ',' na znacznik zagnieżdżenia stylu w ramkach cen.",
+          "Usuwanie pustych ramek zdjęć.",
+          "Umieszczanie ceny 'od'.",
+          "Wstawianie piktogramów.",
+          "Rozgrupowanie i umieszczenie modułów na warstwach."
+        ],
+        "onError": "",
+        "undoMode": "UndoModes.ENTIRE_SCRIPT"
+      }
+    }
+  }
+}

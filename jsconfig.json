@@ -1,1 +1,19 @@
-{"include":["./**/*","c:/Users/Kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/InDesign/2018/**/*","c:/Users/Kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/shared/**/*"],"exclude":["a:/utils"]}
+{
+  "include": [
+    "./**/*",
+    "c:/Users/Kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/InDesign/2018/**/*",
+    "c:/Users/Kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/shared/**/*"
+  ],
+  "exclude": [
+    "C:/Users/Kulas/.vscode/extensions/ms-vscode.vscode-typescript-next-5.1.20230430/node_modules/typescript/lib/**/*",
+    "C:/Users/Kulas/AppData/Local/Programs/Microsoft VS Code/resources/app/extensions/node_modules/typescript/lib/lib.dom.d.ts"
+  ],
+  "compilerOptions": {
+    "lib": ["ES5"], //ultra ważne! Kompilator ts domyślnie wpycha wszystko związane z js - ES6, ESNext, DOM przeglądarek... ES5 = ES3 + ES5
+    "moduleResolution": "node",
+    "declaration": true,
+  },
+  "typeAcquisition": {
+    "enable": true,
+  }
+}

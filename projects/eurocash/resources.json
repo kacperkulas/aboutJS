@@ -1,5 +1,0 @@
-{
-    "libraries" : ["./resources/AA_skryptowe.indl"],
-    "documents" : "",
-    "scripts" : ["./scripts/autoMaster"]
-}

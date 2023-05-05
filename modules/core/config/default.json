@@ -17,11 +17,19 @@
 
   },
   "indesign": {
-
+    "elementEditorUI":{
+      "windowWidth": 600,
+      "labelsWidth": 100,
+      "propertyGroupsWidth": 450,
+      "elementsHeight": 30,
+      "margins": 10,
+      "spacing": 10
+    }
   },
   "aboutJS": {
     "version" : "1.0.0",
     "debugMode" : false,
+    "debugLogCharsPerLine": 150,
     "requirePaths" : [
       "/modules/core",
       "/modules",
@@ -36,6 +44,8 @@
         },
         "ip" : "127.0.0.1",
         "timeout" : 600
-    }
+    },
+    "enums":["nul","ens","dontload","root","dirname","local", "internal", "silent"],
+    "templates":["template/templates.json"]
   }
 }

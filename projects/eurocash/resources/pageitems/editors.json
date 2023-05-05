@@ -1,0 +1,78 @@
+{
+   "cenowkaReklama":{
+        "constructor.name": "Group",
+        "endpoints":["cenaString", "bruttoKG", "cenaOd", "producent", "nazwa", "opis"],
+        "editorLayout":[
+           {"label":"textlabel","control":"check2textcontrols"},
+           {"label":"textlabel","control":"textcontrols"},
+           {"label":"textlabel","control":"textcontrols"},
+           {"label":"textlabel","control":"textcontrols"}
+        ],
+        "parameters":[
+            ["Cena",["/kg", "od", "@contents"]],
+            ["Producent", "@contents"],
+            ["Nazwa", "@contents"],
+            ["Opis", "@contents"]
+        ],
+        "bindings":[
+            ["check1:bruttoKG", "check2:cenaOd", "text1:cenaString"],
+            ["text1:producent"],
+            ["text1:nazwa"],
+            ["text1:opis"]
+        ],
+        "sources":[
+            "@.textFrames[1].paragraphs[0].contents+\" \"+@.textFrames[1].paragraphs[1].words[0].contents",
+            "@.textFrames[0].paragraphs[0].contents",
+            "@.textFrames[0].paragraphs[1].contents",
+            "@.textFrames[0].paragraphs[1].contents"
+        ]
+   },
+   "cenaNetto":{
+        "constructor.name": "TextFrame",
+        "endpoints":["cena", "zaKG", "od"],
+        "editorLayout":[
+            {"label":"textlabel","control":"check2textcontrols"}
+        ],
+        "parameters":[
+            ["Cena",["/kg", "od", "@contents"]]
+        ],
+        "bindings":[
+            ["check1:zaKG", "check2:od", "text1:cena"]
+        ],
+        "sources":[
+            "@.textFrames[0].contents.split(\"\\uFFFC\")[0].replace(/\\x03/, \",\")+\" \"+@.textFrames[1].contents.split(\"\\uFFFC\")[0].replace(/\\x03/, \",\")"
+        ]
+   },
+   "foto1":{
+        "constructor.name":"Rectangle",
+        "endpoints":["fileName"],
+        "editorLayout":[
+            {"label":"textlabel","control":"textcontrols"}
+        ],
+        "parameters":[
+            ["Indeks","@content"]
+        ],
+        "bindings":[
+            ["text1:fileName"]
+        ],
+        "sources":[
+            "@.allGraphics[0].itemLink.fullName.split(\"/\")[1].split(\".\")[0]"
+        ]
+   },
+   "foto2":{
+        "constructor.name":"Rectangle",
+        "endpoints":["fileName"],
+        "editorLayout":[
+            {"label":"textlabel","control":"textcontrols"}
+        ],
+        "parameters":[
+            ["Indeks","@content"]
+        ],
+        "bindings":[
+            ["text1:fileName"]
+        ],
+        "sources":[
+            "@.allGraphics[0].itemLink.fullName.split(\"/\")[1].split(\".\")[0]"
+        ]
+    }
+}

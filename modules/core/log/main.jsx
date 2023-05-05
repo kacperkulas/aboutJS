@@ -6,8 +6,32 @@
  */
 
 function write(){
-    var message = Array.prototype.join.call(arguments, " ");
     var file = File(__local+"/aboutJS_log.txt");
+    switch(arguments[0]){
+        case "DIVIDER":
+            file.open("a");
+            file.write(write.Messages.DIVIDER);
+            file.close();
+            return;
+        case "ERROR_DIVIDER":
+        case "ERROR":
+        case "EXCEPTION":
+            file.open("a");
+            file.write(write.Messages.EXCEPTION_DIVIDER);
+            file.close();
+            return;
+        default:
+            break;
+    };
+    var lines = []
+    if(arguments.length>0){
+        for(var i = 1; i<arguments.length; i++){
+        var line = Array.prototype.join.call(arguments[i], " ");
+        lines.push("          \t        \t"+line+"\n");
+        };
+    }
+    
+   
     if(!(file.exists)){
         file.open("w");
         file.write(write.Messages.HEADER);
@@ -15,7 +39,7 @@ function write(){
     }
 
     file.open("a");
-    var logmsg = write.Messages.DATE() +"\t"+ message +"\t"+ ((typeof __filepath == "undefined") ? "DEBUGGER" : (__filepath.match(/(\/[ \w]+){2}\..+$/g))) +"\t"+ write.Messages.USER();
+    var logmsg = write.Messages.DATE() +"\t"+ Array.prototype.join.call(arguments[0], " ") +"\t"+ ((typeof __filepath == "undefined") ? "DEBUGGER" : (__filepath.match(/(\/[ \w]+){2}\..+$/g))) +"\t"+ write.Messages.USER() + ((lines!==[]) ? "\n" + lines.join("") : "");
     file.writeln(logmsg);
     file.close();
     return $.writeln(logmsg);
@@ -64,7 +88,8 @@ var _script = function(){
 var Message = {
     HEADER : "DATA\tGODZINA\tKOMUNIKAT\tSKRYPT\tUZYTKOWNIK\n",
     USER : _user,
-    DIVIDER : "=====================================================================================================================================================",
+    EXCEPTION_DIVIDER : "==============================[ ERROR ]==============================[ ERROR ]==============================[ ERROR ]==============================",
+    DIVIDER : "===================================================================================================================================================",
     SCRIPT : _script,
     DATE : _date,
     SYSTEMSTARTED : "System started.",
