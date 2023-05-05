@@ -179,18 +179,6 @@ module.exports = function () {
     return _creature;
   }
 
-  Object.getEmpty = function (name) {
-    var obj = {};
-    obj.__proto__ = null;
-    obj.constructor = null;
-    obj.valueOf = function () {
-      return "[object " + name + "]";
-    };
-    delete obj.constructor;
-    delete obj.__proto__;
-    return obj;
-  };
-
   ///////////////////////////////////////////// STRING /////////////////////////////////////////////////////
 
   String.prototype.includes = function (value) {
