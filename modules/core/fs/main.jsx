@@ -41,3 +41,38 @@ $.bp();
 //
 
 
+function methodDebugger(method, args){
+    var _err,_data, _this, _result;
+    _data = {};
+    _data.__proto__ = null;
+    _data.toString = function(){return "debugger data packet"}
+
+    function _entriesShim(object) {
+        var _entrs = [];
+        for (p in object) { if (Object.prototype.hasOwnProperty.call(method, p)) { _entrs.push([p, object[p]]) } };
+        return _entrs;
+      };
+
+      function _errorDisassembler(err){
+        var _lineIndex = err["line"];
+        var _srcString = err["source"].split("\n")
+        var _offendingLine = _srcString[_lineIndex];
+        return _offendingLine
+    }
+
+    _data.method = _entriesShim(method);
+
+    try{
+        _result=method(args);
+        _data.result = _result;
+    }catch(err){
+        _err = Object.entries(err)
+        _data.errorEntries = _err;
+        _data.errorObject = err;
+        _data.offendingLine = _errorDisassembler(err);
+        aboutJS.latestDebugData = _data;
+        aboutJS.latestDebugData.clear = function(){delete aboutJS.latestDebugData};
+        return aboutJS.latestDebugData;
+    };
+};
+

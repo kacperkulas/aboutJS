@@ -45,7 +45,7 @@
         "ip" : "127.0.0.1",
         "timeout" : 600
     },
-    "enums":["nul","ens","dontload","root","dirname","local", "internal", "silent"],
+    "enums":["null","ens","dontload","root","dirname","local", "internal", "silent"],
     "templates":["template/templates.json"]
   }
 }
