@@ -33,3 +33,5 @@ var installer = function (){
 };
 
 installer();
+
+//TODO monit o uprawnienia przy przenoszeniu skrótu do startup scripts w przypadku użytkowników z hasłem - w tej chwili instalacja nie działa tak jak na windowsie.
