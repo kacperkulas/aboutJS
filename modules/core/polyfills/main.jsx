@@ -196,7 +196,7 @@ module.exports = function () {
   
 
   
-  _g.String.EMPTY = "\f";
+  _g.String.EMPTY = "\u200B";
 
 
 

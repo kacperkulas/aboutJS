@@ -9,21 +9,18 @@ module.exports.tempIndex = 0;
  * @returns {ECDCenowka}
  */
 function ECDCenowka() {
-    this.cena = {
-        netto: String.EMPTY,
-        brutto: String.EMPTY,
-        od: String.EMPTY,
-        jednostka: String.EMPTY
-    };
-    this.cena.__proto__ = null;
-    //this.cena.toString = function () { return this.cena.od.replace("\x03", " ") + this.cena.netto + " " + this.cena.brutto + this.cena.jednostka };
-    this.cena.toString = function () { return "cena"}
+    
+    this.netto = String.EMPTY;
+    this.brutto = String.EMPTY;
+    this.od = String.EMPTY;
+    this.jednostka = String.EMPTY;
 
     this.producent = String.EMPTY;
     this.nazwa = String.EMPTY;
     this.dopisek = String.EMPTY;
     this.uwagi = String.EMPTY;
     this.reklama = String.EMPTY;
+    this.pageitemRef = undefined;
 };
 
 ECDCenowka.prototype.__proto__ = null;
@@ -35,12 +32,38 @@ ECDCenowka.prototype.construct = function () {
     var scriptLibrary = app.libraries.itemByName("aboutJS_eurocash_pageItems.indl");
     //if (!(scriptLibrary.isValid)) { scriptLibrary = app.libraries.add(aboutJS.require.resolve(__root+"/projects/eurocash/resources/libraries/aboutJS_eurocash_pageItems.indl")) };
     var _asset = scriptLibrary.assets.itemByName(this.constructor.name); //TODO upewnić się że w libie wszystko gra! (edit: nie gra).
-    var pageItem = String.EMPTY
+    var pageItem = _asset.placeAsset(app.activeDocument)[0];
     pageItem.textFrames.itemByName("ramkaOpis").contents = [this.producent, this.nazwa, this.dopisek].join("\n");
-    pageItem.textFrames.itemByName("ramkaCena").contents = [this.cena.od, this.cena.netto, "\n", this.cena.brutto, " ", "brutto", this.cena.jednostka].join("");
+    pageItem.textFrames.itemByName("ramkaCena").contents = [this.od, this.netto, "\n", this.brutto, " ", "brutto", this.jednostka].join("");
     pageItem.textFrames.itemByName("ramkaUwagi").contents = this.uwagi;
+
+    this.pageitemRef = pageItem;
     return pageItem;
 };
+
+ECDCenowka.prototype.store = function(){
+    if(typeof this.pageitemRef === "undefined"){return;}
+    var _doc = app.activeDocument;
+    var _lib, _libfile, _libname;
+    _libname = _doc.name.split(".")[0]+"_cenowki.indl";
+    _libfile = File(_doc.filePath).parent.fullName+"/"+_libname;
+    _lib = app.libraries.itemByName(_libname);
+    if(!(_lib.isValid)){
+        _lib = app.libraries.add(_libfile);
+    };
+
+    var _assetName;
+    if(this.reklama === String.EMPTY){
+        _assetName = this.producent+"-"+this.nazwa.split(" ")[0]+"_"+this.setIndex;
+    }
+    else{
+
+        _assetName = this.reklama+"_"+this.setIndex;
+    };
+
+    _lib.store(this.pageitemRef, {name:_assetName});
+    return true;
+}
 
 /**
  * Nadaje wartości właściwościom obiektu cenówki. Funkcja oparta jest na wszystkich wariacjach obróbki danych z zestawienia. Obsługuje warianty z/bez: ukrytych kolumn, kolumny ze stroną/numerem modułu.
@@ -53,7 +76,8 @@ ECDCenowka.prototype.fromDataSet = function (data) {
     var _data, _netto, _brutto, _producent, _nazwa, _dopisek, _reklama, _uwagi, _od, _za;
     try {
         if (data.constructor.name == "String") {
-            _data = data.replace(/\t+$/g, "").split("\t");
+            _data = data.replace(/\t+$/g, "").replace(/\t/g, String.EMPTY+"\t").split("\t");
+            $.writeln(_data.toSource())
         };
         if (_data.constructor.name == "Array") {
             $.writeln(_data.length)
@@ -91,7 +115,7 @@ ECDCenowka.prototype.fromDataSet = function (data) {
             };
             if (_netto.search(/[od ]/gi) != -1) {
                 _netto = _netto.replace(/[od ]/gi, "");
-                _od = "od\x03";
+                _od = "od \x03";
             };
             if (_dopisek == "" || typeof _dopisek === "undefined") {
                 _dopisek = _nazwa.match(/\d+ [kgml]+$/gm);
@@ -101,10 +125,10 @@ ECDCenowka.prototype.fromDataSet = function (data) {
                 _nazwa = _dopisek.replace(/\]/gi, "");
                 _dopisek = "różne rodzaje";
             };
-            this.cena.netto = _netto;
-            this.cena.brutto = _brutto;
-            if (typeof _za !== "undefined") { this.cena.jednostka = _za; } else { this.cena.jednostka = String.EMPTY }
-            if (typeof _od !== "undefined") { this.cena.od = _od } else { this.cena.od = String.EMPTY };
+            this.netto = _netto;
+            this.brutto = _brutto;
+            if (typeof _za !== "undefined") { this.jednostka = _za; } else { this.jednostka = String.EMPTY }
+            if (typeof _od !== "undefined") { this.od = _od } else { this.od = String.EMPTY };
             this.producent = _producent;
             this.nazwa = _nazwa;
             this.dopisek = _dopisek;
@@ -197,3 +221,9 @@ ECDCenowka.prototype.create = function (data, from) {
 };
 
 module.exports.ECDCenowka = ECDCenowka;
+
+module.exports.testing = function(){
+    $.global.row = "	9		251452	0,5 l	WÓDKA 40 %	Extra Żytnia/Lecą Żurawie				Od 23,49	28,89		Volumes:lublin:_EUROCASH:EUROCASH FOTO:251452.tif    ";
+    $.global.cenowka = module.exports.ECDCenowka;
+    $.global.test = new $.global.cenowka;
+};
