@@ -1,0 +1,132 @@
+{
+  "ECDCenowka": {
+    "typeName": "ECDCenowka",
+    "sourceLibrary": "aboutJS_eurocash_pageItems.indl",
+    "assetName": "ECDCenowka",
+    "standardProperties": [
+      {
+        "name": "reklama",
+        "dataType": "String",
+        "mutator": ""
+      },
+      {
+        "name": "rklIndex",
+        "dataType": "Number",
+        "mutator": ""
+      },
+      {
+        "name": "storageName",
+        "dataType": "String",
+        "mutator": ""
+      }
+    ],
+    "referencedProperties": [
+      {
+        "name": "cena",
+        "dataType": "String",
+        "referencePageItemName": "ramkaCena",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": "reklamaCenaMutator",
+        "operator": "<<"
+      },
+      {
+        "name": "opis",
+        "dataType": "String",
+        "referencePageItemName": "ramkaOpis",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": null,
+        "operator": "<<"
+      },
+      {
+        "name": "uwagi",
+        "dataType": "String",
+        "referencePageItemName": "ramkaUwagi",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": null,
+        "operator": "<<"
+      }
+    ],
+    "data": {
+      "template": [
+        "netto",
+        "brutto",
+        "od",
+        "jednostka",
+        "producent",
+        "nazwa",
+        "dopisek",
+        "uwagi"
+      ]
+    },
+    "methods": [
+      "getStorageName",
+      "addBackground",
+      "removeBackground",
+      "store",
+      "toDataString",
+      "toDataSetRow"
+    ]
+  },
+  "ECDModul": {
+    "sourceLibrary": "aboutJS_eurocash_pageItems.indl",
+    "assetName": "ECDModul",
+    "standardProperties": [
+      {
+        "name": "numerModulu",
+        "dataType": "Number",
+        "mutator": null
+      },
+      {
+        "name": "strona",
+        "dataType": "Number",
+        "mutator": ""
+      },
+      {
+        "name": "storageName",
+        "dataType": "String",
+        "mutator": ""
+      }
+    ],
+    "referencedProperties": [
+      {
+        "name": "cenaNetto",
+        "dataType": "String",
+        "referencePageItemName": "cenaNetto",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": "modulNestedMarkMutator"
+      },
+      {
+        "name": "cenaBrutto",
+        "dataType": "String",
+        "referencePageItemName": "ramkaOpis",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": null
+      },
+      {
+        "name": "uwagi",
+        "dataType": "String",
+        "referencePageItemName": "ramkaUwagi",
+        "referenceGetter": "contents",
+        "referenceSetter": "contents",
+        "mutator": null
+      }
+    ],
+    "data": {
+      "template": [
+        "netto",
+        "brutto",
+        "od",
+        "jednostka",
+        "producent",
+        "nazwa",
+        "dopisek",
+        "uwagi"
+      ]
+    }
+  }
+}
