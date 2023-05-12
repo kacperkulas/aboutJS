@@ -16,12 +16,21 @@ Reference.create = function (object, getterAccessor, setterAccessor) {
     return new Reference(object, getterAccessor, setterAccessor);    
 };
 
+Reference.specify = function(objectSpecifier, getterAccessor, setterAccessor){
+    return new Reference(objectSpecifier, getterAccessor, setterAccessor);
+}
+
 
 Reference.prototype.__proto__ = null;
 Reference.prototype.valueOf = function () {return String(this.resolveGetter().constructor.name+"."+this.getterKey)};
 
 Reference.prototype.resolveObject = function(){
-    return $.global.resolve(this.referenceObject);
+    try{
+        return resolve(this.referenceObject)
+    }catch(e){
+        
+    }
+    
 };
 
 Reference.prototype.resolveGetter = function(){
