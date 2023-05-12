@@ -147,8 +147,8 @@ var Collection = (function(){
         return sequenceItem(direction, item);
     };
 
-    return Collection;
-}());
+    return new Collection;
+});
 
 
 
