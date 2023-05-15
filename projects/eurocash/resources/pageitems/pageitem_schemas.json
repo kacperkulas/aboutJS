@@ -4,53 +4,42 @@
     "typeSpecifier":"group",
     "sourceLibrary": "aboutJS_eurocash_pageItems.indl",
     "assetName": "ECDCenowka",
+    "referencesCount":3,
     "standardProperties": [
       {
         "name": "reklama",
         "dataType": "String",
-        "mutator": ""
+        "mutator": null
       },
       {
         "name": "rklIndex",
         "dataType": "Number",
-        "mutator": ""
+        "mutator": null
       },
       {
         "name": "storageName",
         "dataType": "String",
-        "mutator": ""
+        "mutator": null
       }
     ],
     "referencedProperties": [
       {
         "name": "cena",
-        "dataType": "String",
-        "typeSpecifier":"page-item",
-        "referencePageItemName": "ramkaCena",
-        "referenceGetter": "contents",
-        "referenceSetter": "contents",
-        "mutator": "reklamaCenaMutator",
-        "operator": "<<"
+        "specifier":".pageItems.itemByName(\"ramkaCena\"):contents",
+        "mutator":null,
+        "stringifier":null
       },
       {
         "name": "opis",
-        "dataType": "String",
-        "typeSpecifier":"page-item",
-        "referencePageItemName": "ramkaOpis",
-        "referenceGetter": "contents",
-        "referenceSetter": "contents",
-        "mutator": null,
-        "operator": "<<"
+        "specifier":".pageItems.itemByName(\"ramkaOpis\"):contents",
+        "mutator":null,
+        "stringifier":null
       },
       {
         "name": "uwagi",
-        "dataType": "String",
-        "typeSpecifier":"page-item",
-        "referencePageItemName": "ramkaUwagi",
-        "referenceGetter": "contents",
-        "referenceSetter": "contents",
-        "mutator": null,
-        "operator": "<<"
+        "specifier":".pageItems.itemByName(\"ramkaUwagi\"):contents",
+        "mutator":null,
+        "stringifier":null
       }
     ],
     "data": {

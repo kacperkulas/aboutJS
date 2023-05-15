@@ -63,6 +63,11 @@
 	"scope": "json, jsonc",
 	"prefix": ["t"],
 	"body": ["[\":$1:\",\"$2\"]"]
+	},
+	"triple-quote-string":{
+	"scope": "javascript, extendscript",
+	"prefix": ["\"\"\""],
+	"body": ["\"\"\"$1\"\"\""]
 	}
 
 }

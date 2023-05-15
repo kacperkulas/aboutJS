@@ -35,8 +35,8 @@ ReferencedProperty.prototype["+"] = function(arg){
     return this.valueOf();
 }
 
-ReferencedProperty.prototype[">>"] = function(){
-    return this.reference.getValue();
+ReferencedProperty.prototype[">>"] = function(arg){
+    return arg = this.reference.getValue();
 }
 
-module.exports.ReferencedProperty = ReferencedProperty;
+module.exports.ReferencedPropertyConstructor = ReferencedProperty;

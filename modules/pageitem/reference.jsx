@@ -8,11 +8,13 @@ function Reference(specifier) {
     }
 }
 
+Reference.prototype.__proto__ = null;
+
 Reference.prototype.valueOf = function () {
    if(this.accessor === null){
     return resolve(this.specifier).toString();
    }else{
-    return this.accessor + " of " + resolve(this.specifier)
+    return this.accessor + " of " + resolve(this.specifier).constructor.name;
    }
 };
 
