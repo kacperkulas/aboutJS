@@ -47,6 +47,21 @@ function getPageItemOf(base, item){
     }    
 };
 
+function accessorToSpecifier(accessorString){
+   // var __specifiers = JSON.parse(aboutJS.utils.readFile(__dirname+"/specifiers.json"));
+   var _specifiers = JSON.parse(aboutJS.utils.readFile(__root+"/modules/pageitem/specifiers.json"));
+   var tokens = Object.keys(_specifiers);
+   var replacements = Object.values(_specifiers);
+   var _string = accessorString;
+   
+
+   tokens.forEach(function(token, index){
+    _string = _string.replace(new RegExp(token,"gm"), replacements[index]);
+   });
+
+   return _string;
+}
+
 function getContainerSpecifier(thisArg){
     var _adSpc = "/document[0]/page-item[@name=\""+ thisArg.assetName +"\"]";
     return _adSpc

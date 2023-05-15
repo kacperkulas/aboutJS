@@ -2,11 +2,10 @@
 var Reference = aboutJS.require("pageitem/reference.jsx").ReferenceConstructor;
 
 
-function ReferencedProperty(referenceObject, getter, setter, type, mutator) {
-    this.reference = Reference.create(referenceObject, getter, setter);
-    this.type = type;
-    this.value = this.valueOf();
-    this.mutator = mutator;
+function ReferencedProperty(objectSpecifier, mutator, stringifier){
+    this.reference = new Reference(objectSpecifier);
+    this.mutator = mutator,
+    this.stringifier = stringifier
 };
 
 ReferencedProperty.prototype.__proto__ = null;
@@ -36,30 +35,8 @@ ReferencedProperty.prototype["+"] = function(arg){
     return this.valueOf();
 }
 
+ReferencedProperty.prototype[">>"] = function(){
+    return this.reference.getValue();
+}
+
 module.exports.ReferencedProperty = ReferencedProperty;
-
-function SpecifiedProperty(referenceObject, getter, setter, type, mutator) {
-    this.reference = Reference.specify(referenceObject, getter, setter);
-    this.type = type;
-    this.value = this.valueOf();
-    this.mutator = mutator;
-};
-
-SpecifiedProperty.prototype = ReferencedProperty.prototype;
-SpecifiedProperty.prototype.valueOf = function(){
-    var _value;
-    try{
-        _value = this.reference.getValue();
-    }catch(e){
-        _value = undefined;
-    };
-    return _value;
-}
-
-module.exports.SpecifiedProperty = SpecifiedProperty;
-
-try {
-    a.require("pageitem/reference.jsx")
-} catch (error) {
-    var eerror = error
-}
