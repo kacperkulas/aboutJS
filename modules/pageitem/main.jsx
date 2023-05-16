@@ -10,6 +10,13 @@ function id() {
     return function () { return id.counter++ }();
 };
 
+function _emptyObject(name){
+    var assgn = {__proto__:null, toString:function(){return name}};
+    var _rtrn = {};
+    Object.assign(_rtrn, assgn);
+    return _rtrn
+}
+
 function detachProto(object, typeName) {
     var assignment = function (name) { return { __proto__: null, valueOf: function () { return name } } };
     Object.assign(object, assignment(typeName));
@@ -58,39 +65,84 @@ function accessorToSpecifier(accessorString, parent) {
     return _string;
 }
 
-    function createReferences(parent, schemaName){
-        var _itemSchema = getItemSchemas(__project)[schemaName];
-        var _refCount = _itemSchema.referencesCount;
-        var _arr = new Array(_refCount);
-        var _parentSpecifier = accessorToSpecifier("app.activeDocument.pageItems.itemByName(\""+parent.assetName+"\")");
-        _arr.forEach(function(e,i){
-            var _currentProperty = _itemSchema.referencedProperties[i];
-            parent[_currentProperty.name] = new ReferencedProperty(accessorToSpecifier(_currentProperty.specifier, _parentSpecifier),_currentProperty.mutator, _currentProperty.stringifier);
-        })
-    }
-   
-    function AboutItem(schemaName) {
+function createReferences(parent, schemaName) {
+    var _itemSchema = getItemSchemas(__project)[schemaName];
+    var _refCount = _itemSchema.referencesCount;
+    var _arr = new Array(_refCount);
+    var _parentSpecifier = accessorToSpecifier("app.activeDocument.pageItems.itemByName(\"" + parent.assetName + "\")");
+    _arr.forEach(function (e, i) {
+        var _currentProperty = _itemSchema.referencedProperties[i];
+        parent[_currentProperty.name] = new ReferencedProperty(accessorToSpecifier(_currentProperty.specifier, _parentSpecifier), _currentProperty.mutator, _currentProperty.stringifier);
+    })
+}
 
-        this.isConstructed = false;
-        this.typeName = schemaName;
-        this.uid = id();
-        this.assetName = this.typeName + "_" + this.uid;
+function getLibrary(library, project){
+    if (app.libraries.itemByName(library).isValid == false){
+        app.libraries.add(__root+"/projects/"+project+"/resources/libraries/"+library);
+    };
+    return app.libraries.itemByName(library);
+}
 
-        createReferences(this, this.typeName);
-       
+function getDocumentLibrary(type){
+    var _dpath = app.activeDocument.filePath.absoluteURI;
+    var _dname = app.activeDocument.name
+    var _libname = _dname.split(".")[0]+"_"+type+".indl";
+    var _libpath = _dpath+"/"+_libname;
+
+    if(app.libraries.itemByName(_libname).isValid === false){
+        app.libraries.add(File(_libpath));
     };
 
-    AboutItem.prototype.__proto__ = null;
-    AboutItem.prototype.toString = function () { return "[aboutJS PageItem]" };
+    return app.libraries.itemByName(_libname);
+}
 
-    AboutItem.prototype.placeItem = function(){
-        var _schema = getItemSchemas(__project)[this.typeName];
-        var _lib = 0; //TODO
+function createDataProperties(deez){
+    var _schema = getItemSchemas(__project)[deez.typeName];
+    deez.data = _emptyObject("PageItem Data");
+    _foreach(_schema.data.template, function(e){
+        deez.data[e] = null;
+    })
+}
+
+function AboutItem(schemaName) {
+
+    this.isConstructed = false;
+    this.typeName = schemaName;
+    this.uid = id();
+    this.assetName = this.typeName + "_" + this.uid;
+
+    createReferences(this, this.typeName);
+    createDataProperties(this);
+
+};
+
+AboutItem.prototype.__proto__ = null;
+AboutItem.prototype.toString = function () { return "[aboutJS PageItem]" };
+
+AboutItem.prototype.placeItem = function () {
+    var _schema = getItemSchemas(__project)[this.typeName];
+    var _lib = getLibrary(_schema.sourceLibrary, __project);
+    var _asset = _lib.assets.itemByName(this.typeName);
+    var _pageitem = _asset.placeAsset(app.activeDocument);
+    _pageitem[0].name = this.assetName;
+    this.isConstructed = true;
+    this.pageitem = _pageitem[0];
+    return this.pageitem;
     }
 
+AboutItem.prototype.storeItem = function(name){
+    var _name = name || this.assetName;
+    var _lib = getDocumentLibrary(this.typeName);
+    var _asset = this.pageitem.store(_lib, {name: _name});
+    this.pageitem.remove();
+    this.isConstructed = false;
+    return _asset;
+};
+
+
+
     //TODO  - refproperty["*"] - odpal funckję na obiekcie odniesienia
-    //      - placeitem
-    //      - storeitem
+    //      
     //      - putdata + schema do data/moduł do dataSet
 
 //module.exports.aboutItem = AboutItem;
