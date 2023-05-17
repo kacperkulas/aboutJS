@@ -24,7 +24,8 @@
       "elementsHeight": 30,
       "margins": 10,
       "spacing": 10
-    }
+    },
+    "defaultDataSetSheetName":"roboczy"
   },
   "aboutJS": {
     "version" : "1.0.0",

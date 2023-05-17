@@ -12,15 +12,15 @@ Reference.prototype.__proto__ = null;
 
 Reference.prototype.valueOf = function () {
    if(this.accessor === null){
-    return resolve(this.specifier).toString();
+    return $.global.resolve(this.specifier).toString();
    }else{
-    return this.accessor + " of " + resolve(this.specifier).constructor.name;
+    return this.accessor + " of " + $.global.resolve(this.specifier).constructor.name;
    }
 };
 
 Reference.prototype.getValue = function(){
     try{
-        var _value = resolve(this.specifier);
+        var _value = $.global.resolve(this.specifier);
         if(this.accessor !== null){
             return _value[this.accessor];
         }else{
@@ -33,7 +33,7 @@ Reference.prototype.getValue = function(){
 
 Reference.prototype.setValue = function (value) {
     try {
-       var _value = resolve(this.specifier);
+       var _value = $.global.resolve(this.specifier);
        if(typeof _value[this.accessor] === "function"){
         return _value[this.accessor](value);
        }else{

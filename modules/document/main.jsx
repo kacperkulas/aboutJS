@@ -11,6 +11,7 @@ function AboutDocument(){
     this.path;
     this.creationDate;
     this.pageItems;
+    this.dataSets;
     this.internalProperties = _emptyObject("Project-specific properties");
     
 }

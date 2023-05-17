@@ -1,0 +1,35 @@
+{
+    "typeName": "ECDCenowka",
+    "typeSpecifier":"group",
+    "sourceLibrary": "aboutJS_eurocash_pageItems.indl",
+    "assetName": "ECDCenowka",
+    "referencesCount":3,
+    "referencedProperties": [
+        {
+          "name": "cena",
+          "specifier":".pageItems.itemByName(\"ramkaCena\"):contents",
+          "mutator":null,
+          "stringifier":null
+        },
+        {
+          "name": "opis",
+          "specifier":".pageItems.itemByName(\"ramkaOpis\"):contents",
+          "mutator":null,
+          "stringifier":null
+        },
+        {
+          "name": "uwagi",
+          "specifier":".pageItems.itemByName(\"ramkaUwagi\"):contents",
+          "mutator":null,
+          "stringifier":null
+        }
+      ],
+    "mapping":{
+        "uwagi":2,
+        "dopisek":4,
+        "nazwa":5,
+        "producent":6,
+        "netto":10,
+        "brutto":11
+    }
+}

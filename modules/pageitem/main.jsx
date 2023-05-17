@@ -104,6 +104,10 @@ function createDataProperties(deez){
     })
 }
 
+function getData(filed, dataSet){
+    
+}
+
 function AboutItem(schemaName) {
 
     this.isConstructed = false;
@@ -139,10 +143,14 @@ AboutItem.prototype.storeItem = function(name){
     return _asset;
 };
 
+AboutItem.prototype.loadData = function(data){
+
+};
+
 
 
     //TODO  - refproperty["*"] - odpal funckję na obiekcie odniesienia
     //      
     //      - putdata + schema do data/moduł do dataSet
 
-//module.exports.aboutItem = AboutItem;
+module.exports.aboutItem = AboutItem;

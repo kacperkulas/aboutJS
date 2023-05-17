@@ -1,6 +1,6 @@
 {
     "app":".",
-    "activeDocument":"/document[@id=1]",
+    "activeDocument":"/document[0]",
     "documents":"/document",
     "pages":"/pages",
     "events":"/event",
