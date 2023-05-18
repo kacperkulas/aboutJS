@@ -40,7 +40,7 @@ Project.open = function(identifier){
 
 function getFromFolder(path){
     var JSON = aboutJS.require("JSON");
-    var _fullname = this.__projectdir+path;
+    var _fullname = this.__projectdir+path; //FIXME __projectdir nie jest zefiniowany
     $.writeln(_fullname);
     var _files = Folder(_fullname).getFiles();
     var _strategy = path.split("/").pop();
