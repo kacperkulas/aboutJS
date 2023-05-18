@@ -39,4 +39,8 @@ ReferencedProperty.prototype[">>"] = function(arg){
     return arg = this.reference.getValue();
 }
 
+ReferencedProperty.prototype["*"] = function(method, args){
+    return this.reference.resolveObject()[method](args)
+}
+
 module.exports.ReferencedPropertyConstructor = ReferencedProperty;

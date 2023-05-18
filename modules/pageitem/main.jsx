@@ -10,12 +10,7 @@ function id() {
     return function () { return id.counter++ }();
 };
 
-function _emptyObject(name){
-    var assgn = {__proto__:null, toString:function(){return name}};
-    var _rtrn = {};
-    Object.assign(_rtrn, assgn);
-    return _rtrn
-}
+
 
 function detachProto(object, typeName) {
     var assignment = function (name) { return { __proto__: null, valueOf: function () { return name } } };
@@ -115,8 +110,7 @@ function AboutItem(schemaName) {
     this.uid = id();
     this.assetName = this.typeName + "_" + this.uid;
 
-    createReferences(this, this.typeName);
-    createDataProperties(this);
+    
 
 };
 
@@ -143,9 +137,11 @@ AboutItem.prototype.storeItem = function(name){
     return _asset;
 };
 
-AboutItem.prototype.loadData = function(data){
+AboutItem.prototype.initialize = function(){
 
-};
+    createReferences(this, this.typeName);
+    createDataProperties(this);
+}
 
 
 

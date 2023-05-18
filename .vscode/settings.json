@@ -4,5 +4,12 @@
     "extendscript.scriptEvaluation.highlightErrorLines": true,
     "extendscript.advanced.applicationSpecifierOverrides": [
 
-    ]
+    ],
+    "files.associations": {
+        "*.jsx": "javascript",
+        "*.jsxinc": "javascript",
+        "*.methods": "javascript",
+        "*.schema":"json"
+      }
+    
 }

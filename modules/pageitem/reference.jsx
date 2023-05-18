@@ -42,6 +42,10 @@ Reference.prototype.setValue = function (value) {
     } catch (error) {
         return $.writeln("Cannot assign value to setter - PageItem is not valid yet.")
     }
+};
+
+Reference.prototype.resolveObject = function(){
+    return $.global.resolve(this.specifier);
 }
 
 module.exports.ReferenceConstructor = Reference;

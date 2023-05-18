@@ -1,12 +1,12 @@
 function create(data){
     var item = aboutJS.require("pageitem");
 
-    "uwagi":2,
-        "dopisek":4,
-        "nazwa":5,
-        "producent":6,
-        "netto":10,
-        "brutto":11
+    // "uwagi":2,
+    //     "dopisek":4,
+    //     "nazwa":5,
+    //     "producent":6,
+    //     "netto":10,
+    //     "brutto":11
 };
 
 function stringify(input) {
@@ -27,4 +27,10 @@ function stringify(input) {
 
 function cenaFromData(){
     
+}
+
+module.exports = {
+    create:create,
+    stringify:stringify,
+    loadData:cenaFromData
 }
