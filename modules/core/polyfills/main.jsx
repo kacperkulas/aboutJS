@@ -137,26 +137,26 @@ module.exports = function () {
 
   _g.Object.keys = function (object) {
     var _keys = [];
-    for (p in object) { if (object.hasOwnProperty(p)) { _keys.push(p) } };
+    for (p in object) { if (Object.prototype.hasOwnProperty.call(object, p)) { _keys.push(p) } };
     return _keys;
   };
 
   _g.Object.values = function (object) {
     var _vals = [];
-    for (p in object) { if (object.hasOwnProperty(p)) { _vals.push(object[p]) } };
+    for (p in object) { if (Object.prototype.hasOwnProperty.call(object, p)) { _vals.push(object[p]) } };
     return _vals;
   };
 
   _g.Object.entries = function (object) {
     var _entrs = [];
-    for (p in object) { if (object.hasOwnProperty(p)) { _entrs.push([p, object[p]]) } };
+    for (p in object) { if (Object.prototype.hasOwnProperty.call(object, p)) { _entrs.push([p, object[p]]) } };
     return _entrs;
   };
 
   _g.Object.assign = function (target) {
     for (var i = 1; i < arguments.length; i++) {
       for (p in arguments[i]) {
-        if (arguments[i].hasOwnProperty(p)) { target[p] = arguments[i][p] }
+        if (Object.prototype.hasOwnProperty.call(arguments[i], p)) { target[p] = arguments[i][p] }
       }
     }
     return target
@@ -175,7 +175,7 @@ module.exports = function () {
       default:
         for (var i = 1; i < arguments.length; i++) {
           for (p in arguments[i]) {
-            if (arguments[i].hasOwnProperty(p)) { _creature[p] = arguments[i][p] };
+            if (Object.prototype.hasOwnProperty.call(arguments[i], p)) { _creature[p] = arguments[i][p] };
           }
         }
         break

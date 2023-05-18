@@ -21,8 +21,8 @@ Project.open = function(identifier){
         switch(v.constructor.name){
             case "Object":
                 if(k === "frameworkInternals"){return};
-                if(v.hasOwnProperty("__path")){
-                    Object.assign(v, getFromFolder(v.__path));
+                if(typeof v.__path !== "undefined"){
+                    Object.assign(v, getFromFolder(__projectdir + v.__path));
                     delete v.__path;
                 }
                 v.__proto__ = null;
@@ -40,7 +40,7 @@ Project.open = function(identifier){
 
 function getFromFolder(path){
     var JSON = aboutJS.require("JSON");
-    var _fullname = this.__projectdir+path; //FIXME __projectdir nie jest zefiniowany
+    var _fullname = path;
     $.writeln(_fullname);
     var _files = Folder(_fullname).getFiles();
     var _strategy = path.split("/").pop();
@@ -63,7 +63,7 @@ function getFromFolder(path){
             }).unique();
             names.forEach(function(e){
                 _rtrnObj[e] = aboutJS.utils.emptyObject(e+" Constructor Resources");
-                _rtrnObj[e].schema = JSON.parse(_fullname+"/"+e+".schema");
+                _rtrnObj[e].schema = JSON.parse(aboutJS.utils.readFile(_fullname+"/"+e+".schema"));
                 _rtrnObj[e].methods = aboutJS.require(_fullname+"/"+e+".methods");
 
             })
