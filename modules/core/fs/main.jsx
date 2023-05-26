@@ -1,35 +1,89 @@
 aboutJS.require("polyfills");
 
-function Path() {
-    this.root;
-    this.dir;
-    this.base;
-    this.name;
-    this.extension;
+function fsPath() {};
+
+fsPath.prototype.__proto__ = null;
+fsPath.prototype.constructor = fsPath;
+
+fsPath.prototype.toString = function(){return this.valueOf()};
+
+fsPath.prototype.getPath = function (os) {
+
+    if (!!os){
+        var _os = os.charAt(0).toLowerCase();
+    }else{
+        var _os = "";//File.fs.charAt(0).toLowerCase();
+    };
+
+    return this.valueOf(_os);
 };
 
-Path.prototype.__proto__ = null;
-Path.prototype.toString = function (os) {
-    if (typeof this.root === "undefined") { return "[object Path]" };
-    os = os.charAt(0).toLowerCase() || File.fs.charAt(0).toLowerCase();
-    var _fsd = fs.d();
-    var _argd = fs.d(os);
-    if (_fsd != _argd) {
-        var _pathstring = [this.root, this.dir, this.base].join(_fsd).replace(RegExp(_fsd, "gmi"), _argd);
-    } else {
-        var _pathstring = [this.root, this.dir, this.base].join(_fsd);
-    }
-    return _pathstring;
+
+fsPath.prototype.valueOf = function(os){
+    if (!!os){
+        var _os = os.charAt(0).toLowerCase();
+    }else{
+        var _os = "";//File.fs.charAt(0).toLowerCase();
+    };
+    //update validity on calls
+
+    var _drvdel = (_os == "w" && this.root.length == 1)?":":"";
+    return this.root + _drvdel + fs.d(_os) + this.dir.replace(RegExp(fs.d(), "gmi"), fs.d(_os)) + fs.d(_os) + this.basename;
 };
 
-Path.parse = function (string) {
+fsPath.fsValidate = function(path){
+    var obj;
+    switch(path.constructor.name){
+        case "String":
+            obj = fsPath.parse(path);
+            break;
+        case "File":
+        case "Folder":
+            obj = fsPath.parse(path.fsName)
+            break;
+        case "fsPath":
+            obj = fsPath;
+            break;
+        default:
+            $.writeln("Cannot parse argument as fsPath object.");
+            return undefined;
+    };
+
+    
+}
+
+fsPath.parse = function (string) {
     if (typeof string != "string") { return undefined };
+    var _returnObject = new fsPath();
     var _type = _getPathType(string);
-    var _rel = _isAbsolute(string);
-
+    var _rel = !(_isAbsolute(string));
+    var strArr = string.split(/\:|\\|\//gmi);
+    var elems = [];
+    strArr.forEach(function(e,i,t){
+        if(!!e){
+            elems.push(e);
+        }
+    });
+    _returnObject.root = elems.shift();
+    _returnObject.basename = elems.pop();
+    _returnObject.dir = elems.join(fs.d());
+    if(_isFolder(string)){
+        _returnObject.name = _returnObject.basename;
+        _returnObject.extension = null;
+        _returnObject.parent = _returnObject.dir.substring(0, _returnObject.dir.lastIndexOf(fs.d()));
+    }else{
+        _returnObject.name = _returnObject.basename.split(".")[0];
+        _returnObject.extension = _returnObject.basename.split(".")[1];
+        _returnObject.parent = _returnObject.dir;
+    };
+    return _returnObject;
 };
 
-var fs = aboutJS.utils.emptyObject("Filesystem Utilities");
+var fs = aboutJS.utils.emptyObject(File.fs.toLowerCase());
+
+fs.valueOf = function(){
+    return File.fs.toLowerCase();
+};
 
 fs.cwd = __root;
 fs.delimiters = aboutJS.utils.emptyObject("fs-dependent path delimiters");
@@ -64,8 +118,8 @@ fs.pwd = function () {
 };
 
 fs.d = function (os) {
-    os = os || "";
-    switch (os.toLowerCase()) {
+    if(!!os){var _os = os}else{var _os = ""};
+    switch (_os.toLowerCase()) {
         case "windows":
         case "win":
         case "w":
@@ -99,8 +153,11 @@ fs.d = function (os) {
         case "h":
         case "?":
             return $.writeln("===================== DELIMITER ALIASES =====================\nWindows : windows, win, w\nUNC : unc\nUnix: linux, unix, nix, u, l\nMacintosh : macos, macintosh, osx, mac, m\nAboutJS : about, aboutjs, framework, aboutjs, a\n\nDefault (no argument) : current filesystem specific delimiter\n=============================================================");
-        default:
+        case "fs":
             return fs.d(File.fs.charAt(0));
+        default:
+            //return fs.d(File.fs.charAt(0));
+            return fs.d("about");
     };
 }
 
