@@ -1,17 +1,17 @@
 aboutJS.require("polyfills");
 
-function fsPath() {};
+function fsPath() { };
 
 fsPath.prototype.__proto__ = null;
 fsPath.prototype.constructor = fsPath;
 
-fsPath.prototype.toString = function(){return this.valueOf()};
+fsPath.prototype.toString = function () { return this.valueOf() };
 
 fsPath.prototype.getPath = function (os) {
 
-    if (!!os){
+    if (!!os) {
         var _os = os.charAt(0).toLowerCase();
-    }else{
+    } else {
         var _os = "";//File.fs.charAt(0).toLowerCase();
     };
 
@@ -19,21 +19,21 @@ fsPath.prototype.getPath = function (os) {
 };
 
 
-fsPath.prototype.valueOf = function(os){
-    if (!!os){
+fsPath.prototype.valueOf = function (os) {
+    if (!!os) {
         var _os = os.charAt(0).toLowerCase();
-    }else{
+    } else {
         var _os = "";//File.fs.charAt(0).toLowerCase();
     };
     //update validity on calls
 
-    var _drvdel = (_os == "w" && this.root.length == 1)?":":"";
+    var _drvdel = (_os == "w" && this.root.length == 1) ? ":" : "";
     return this.root + _drvdel + fs.d(_os) + this.dir.replace(RegExp(fs.d(), "gmi"), fs.d(_os)) + fs.d(_os) + this.basename;
 };
 
-fsPath.fsValidate = function(path){
+fsPath.fsValidate = function (path) {
     var obj;
-    switch(path.constructor.name){
+    switch (path.constructor.name) {
         case "String":
             obj = fsPath.parse(path);
             break;
@@ -49,7 +49,8 @@ fsPath.fsValidate = function(path){
             return undefined;
     };
 
-    
+
+
 }
 
 fsPath.parse = function (string) {
@@ -59,19 +60,19 @@ fsPath.parse = function (string) {
     var _rel = !(_isAbsolute(string));
     var strArr = string.split(/\:|\\|\//gmi);
     var elems = [];
-    strArr.forEach(function(e,i,t){
-        if(!!e){
+    strArr.forEach(function (e, i, t) {
+        if (!!e) {
             elems.push(e);
         }
     });
     _returnObject.root = elems.shift();
     _returnObject.basename = elems.pop();
     _returnObject.dir = elems.join(fs.d());
-    if(_isFolder(string)){
+    if (_isFolder(string)) {
         _returnObject.name = _returnObject.basename;
         _returnObject.extension = null;
         _returnObject.parent = _returnObject.dir.substring(0, _returnObject.dir.lastIndexOf(fs.d()));
-    }else{
+    } else {
         _returnObject.name = _returnObject.basename.split(".")[0];
         _returnObject.extension = _returnObject.basename.split(".")[1];
         _returnObject.parent = _returnObject.dir;
@@ -81,7 +82,7 @@ fsPath.parse = function (string) {
 
 var fs = aboutJS.utils.emptyObject(File.fs.toLowerCase());
 
-fs.valueOf = function(){
+fs.valueOf = function () {
     return File.fs.toLowerCase();
 };
 
@@ -118,7 +119,7 @@ fs.pwd = function () {
 };
 
 fs.d = function (os) {
-    if(!!os){var _os = os}else{var _os = ""};
+    if (!!os) { var _os = os } else { var _os = "" };
     switch (_os.toLowerCase()) {
         case "windows":
         case "win":
@@ -178,8 +179,12 @@ fs.resolve = function (path) {
 };
 
 function _isPath(string) {
-
-}
+    if (_isMacintoshPath(string) ||
+        _isWindowsPath(string) ||
+        _isUnixPath(string)||
+        _isURI(string) ||
+        _isURIPath(string)) { return true }else{return false};
+};
 
 function _isAbsolute(string) {
     if (string.charAt(0) == "/" && string.substring(1).indexOf("/") != -1) { return true } else { return false };
@@ -218,12 +223,12 @@ function _isURI(string) {
 
 };
 
-function _getPathType(path){
-    if(_isMacintoshPath(path)){return "m"};
-    if(_isWindowsPath(path)){return "w"};
-    if(_isUnixPath(path)){return "u"};
-    if(_isURI(path)){return "URI"};
-    if(_isURIPath(path)){return "u"};
+function _getPathType(path) {
+    if (_isMacintoshPath(path)) { return "m" };
+    if (_isWindowsPath(path)) { return "w" };
+    if (_isUnixPath(path)) { return "u" };
+    if (_isURI(path)) { return "URI" };
+    if (_isURIPath(path)) { return "u" };
 
     return "undefined";
 };
