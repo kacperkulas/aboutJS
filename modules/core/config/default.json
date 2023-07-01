@@ -2,16 +2,12 @@
   "user": {
     "name" : "",
     "guid" : "",
-    "projects" : [],
+    "project":"eurocash",
     "scripts" : {
         "loadPaths" : [],
         "listenerTimeout" : 500,
         "shortcuts" : {
-            "Shift+Ctrl+Space" : "",
-            "F9" : "",
-            "F10" : "",
-            "F11" : "",
-            "F12" : ""
+            "editor":"Shift+Ctrl+Space"
         }
     }
 

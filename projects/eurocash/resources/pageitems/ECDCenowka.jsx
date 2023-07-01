@@ -1,7 +1,10 @@
 aboutJS.require("polyfills");
-var Collection = aboutJS.require("collection").Collection;
-var values = [];
-var rx_unit = /(\d+ x + \d+ )[kgmlsztb.]+$/gmi
+
+module.exports.frames = [
+    "Cena",
+    "Opis",
+    "Uwagi"
+];
 
 
 
@@ -94,26 +97,98 @@ function setTextValues(pageitem, values) {
         e.contents = values[i];
     })
 };
-
-var item = aboutJS.utils.emptyObject("pageitem contents");
-item.frames = [
-    {
-        name: "ramkaCena",
-        ui: 
-    }
-]
-
-function run() {
-    if (app.activeDocument.selection.length == 0) {
-        return;
-    };
-    var pageitem = app.activeDocument.selection[0];
-    if (pageitem.name.indexOf("ECDCenowka") == -1) {
-        return;
-    };
-
-    var ui = new UI(pageitem);
-    ui.show();
-}
 // this.dialog.show();
 ///3,20 4,45 /kg
+
+// var UserInterface = (function () {
+
+//     // WINDOW
+//     // ======
+//     var window = new Window("dialog"); 
+//         window.text = "PageItem editor | aboutJS"; 
+//         window.orientation = "column"; 
+//         window.alignChildren = ["center","top"]; 
+//         window.spacing = 10; 
+//         window.margins = 16; 
+  
+//     // CONTAINER
+//     // =========
+//     var container = window.add("panel", undefined, undefined, {name: "container"}); 
+//         container.text = "ECDCenowka_"; 
+//         container.orientation = "column"; 
+//         container.alignChildren = ["left","top"]; 
+//         container.spacing = 10; 
+//         container.margins = 10; 
+  
+//     // CONTROLSGROUP_0
+//     // ===============
+//     var controlsGroup_0 = container.add("group", undefined, {name: "controlsGroup_0"}); 
+//         controlsGroup_0.orientation = "row"; 
+//         controlsGroup_0.alignChildren = ["left","center"]; 
+//         controlsGroup_0.spacing = 10; 
+//         controlsGroup_0.margins = 0; 
+  
+//     var label_0 = controlsGroup_0.add("statictext", undefined, undefined, {name: "label_0"}); 
+//         label_0.text = "Cena"; 
+//         label_0.preferredSize.width = 50; 
+//         label_0.justify = "center"; 
+  
+//     var control_0 = controlsGroup_0.add('edittext {properties: {name: "control_0", multiline: true}}'); 
+//         control_0.preferredSize.width = 250; 
+//         control_0.alignment = ["left","fill"]; 
+  
+//     // CONTROLSGROUP_1
+//     // ===============
+//     var controlsGroup_1 = container.add("group", undefined, {name: "controlsGroup_1"}); 
+//         controlsGroup_1.orientation = "row"; 
+//         controlsGroup_1.alignChildren = ["left","top"]; 
+//         controlsGroup_1.spacing = 10; 
+//         controlsGroup_1.margins = 0; 
+  
+//     var label_1 = controlsGroup_1.add("statictext", undefined, undefined, {name: "label_1"}); 
+//         label_1.text = "Opis"; 
+//         label_1.preferredSize.width = 50; 
+//         label_1.justify = "center"; 
+  
+//     var control_1 = controlsGroup_1.add('edittext {properties: {name: "control_1", multiline: true, enterKeySignalsOnChange: true}}'); 
+//         control_1.preferredSize.width = 250; 
+//         control_1.preferredSize.height = 70; 
+  
+//     // CONTROLSGROUP_2
+//     // ===============
+//     var controlsGroup_2 = container.add("group", undefined, {name: "controlsGroup_2"}); 
+//         controlsGroup_2.orientation = "row"; 
+//         controlsGroup_2.alignChildren = ["left","center"]; 
+//         controlsGroup_2.spacing = 10; 
+//         controlsGroup_2.margins = 0; 
+  
+//     var label_2 = controlsGroup_2.add("statictext", undefined, undefined, {name: "label_2"}); 
+//         label_2.text = "Uwagi"; 
+//         label_2.preferredSize.width = 50; 
+//         label_2.justify = "center"; 
+  
+//     var control_2 = controlsGroup_2.add('edittext {properties: {name: "control_2", multiline: true, enterKeySignalsOnChange: true}}'); 
+//         control_2.preferredSize.width = 250; 
+//         control_2.alignment = ["left","fill"]; 
+
+    
+  
+//     // ITEM REFERENCE LIST ( Info: http://jongware.mit.edu/Sui/index_1.html ) 
+//     window.items = { 
+//       window: window, // dialog
+//       container: window.container, // panel
+//       controlsGroup_0: window.container.controlsGroup_0, // group
+//       label_0: window.container.controlsGroup_0.label_0, // statictext
+//       control_0: window.container.controlsGroup_0.control_0, // edittext
+//       controlsGroup_1: window.container.controlsGroup_1, // group
+//       label_1: window.container.controlsGroup_1.label_1, // statictext
+//       control_1: window.container.controlsGroup_1.control_1, // edittext
+//       controlsGroup_2: window.container.controlsGroup_2, // group
+//       label_2: window.container.controlsGroup_2.label_2, // statictext
+//       control_2: window.container.controlsGroup_2.control_2 // edittext
+//     };
+//     window.itemsArray = [window, container, controlsGroup_0, label_0, control_0, controlsGroup_1, label_1, control_1, controlsGroup_2, label_2, control_2];
+  
+//     return window;
+  
+//   }());

@@ -15,10 +15,10 @@ DataSet.prototype.loadFile = function(fileName){
       
         app.excelImportPreferences.sheetName = "roboczy";
         app.excelImportPreferences.showHiddenCells = true;
-        app.excelImportPreferences.tableFormatting = TableFormattingOptions.EXCEL_UNFORMATTED_TABBED_TEXT;
+        // app.excelImportPreferences.tableFormatting = TableFormattingOptions.;
     
         var _frame = _tempdoc.textFrames.add();
-        _frame.place(File(fileName), false);
+        _frame.place(File(fileName), true);
         var data = _frame.parentStory.contents;
         this.rawData = data;
         _tempdoc.close(SaveOptions.NO);
@@ -33,6 +33,7 @@ DataSet.prototype.loadFile = function(fileName){
         throw error;
     }
 };
+
 
 DataSet.prototype.generateAssets = function(project, assetType){
     var schema = JSON.parse(aboutJS.utils.readFile(aboutJS.require.resolve("/projects/"+project+"/resources/pageitems/data/"+assetType+".json")));

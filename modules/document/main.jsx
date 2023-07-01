@@ -1,17 +1,42 @@
-aboutJS.require("polyfills");
-function _emptyObject(name){
-    var assgn = {__proto__:null, toString:function(){return name}};
-    var _rtrn = {};
-    Object.assign(_rtrn, assgn);
-    return _rtrn
+var folders = [
+    "/pdf",
+    "/jpg",
+    "/resources"
+];
+
+function getFolderPath(name){
+    try{
+        return File(app.activeDocument.fullName).parent.fullName + ((typeof name == "undefined") ? "" : "/"+name);
+    }catch(err){
+        return null
+    }
 }
 
-function AboutDocument(){
-    this.name;
-    this.path;
-    this.creationDate;
-    this.pageItems;
-    this.dataSets;
-    this.internalProperties = _emptyObject("Project-specific properties");
-    
+function makeFileSystem(){
+    var path = getFolderPath();
+    if(!!path==false){
+        $.writeln("Cannot create folder structure: Document is not saved!");
+        return false
+    }
+
+    folders.forEach(function(e){
+        var folder = Folder(path+e);
+        if(!folder.exists){
+            folder.create();
+        }else{
+            return
+        }
+    });
+    return true
 }
+
+function openLocation(name){
+    var path = getFolderPath(name);
+    var folder = Folder(path);
+    if(folder.exists){
+        return folder.execute()
+    }else{
+        return false
+    }
+}
+

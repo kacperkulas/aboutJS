@@ -27,6 +27,8 @@ fsPath.prototype.valueOf = function (os) {
     };
     //update validity on calls
 
+    switch
+
     var _drvdel = (_os == "w" && this.root.length == 1) ? ":" : "";
     return this.root + _drvdel + fs.d(_os) + this.dir.replace(RegExp(fs.d(), "gmi"), fs.d(_os)) + fs.d(_os) + this.basename;
 };
@@ -42,7 +44,7 @@ fsPath.fsValidate = function (path) {
             obj = fsPath.parse(path.fsName)
             break;
         case "fsPath":
-            obj = fsPath;
+            obj = path;
             break;
         default:
             $.writeln("Cannot parse argument as fsPath object.");
@@ -65,8 +67,8 @@ fsPath.parse = function (string) {
             elems.push(e);
         }
     });
-    _returnObject.root = elems.shift();
-    _returnObject.basename = elems.pop();
+    _returnObject.root = elems[0];
+    _returnObject.basename = elems[elems.length-1];
     _returnObject.dir = elems.join(fs.d());
     if (_isFolder(string)) {
         _returnObject.name = _returnObject.basename;
@@ -112,6 +114,20 @@ fs.ls = function (path) {
 
 fs.alias = function (alias, path) {
 
+}
+
+fs.getFiles = function(path){
+    var _pth;
+    switch(path.constructor.name){
+        case "fsPath":
+            _pth = path;
+            break;
+        case "String":
+            if(_isFile(path) || _isFolder(path)){
+                _pth = fsPath.parse(path)
+            }
+    }
+    if(_isFile(path))
 }
 
 fs.pwd = function () {

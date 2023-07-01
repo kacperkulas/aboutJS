@@ -52,6 +52,17 @@ module.exports = function () {
     return _result;
   };
 
+  _g.Array.prototype.nonEmpty = function(){
+    var _a = this;
+    for(var i = _a.length-1; i >= 0; i--){
+      if(_a[i]==undefined || _a[i]==null || _a[i]==NaN || _a[i]==""){
+        _a.remove(i);
+        continue;
+      }
+    }
+    return _a;
+  }
+
   _g.Array.prototype.remove = function (from, to) {
     var rest = this.slice((to || from) + 1 || this.length);
     this.length = from < 0 ? this.length + from : from;
@@ -65,6 +76,14 @@ module.exports = function () {
       };
     };
     return -1;
+  };
+
+  _g.Array.prototype.firstItem = function(){
+    return this[0];
+  };
+
+  _g.Array.prototype.lastItem = function(){
+    return this[this.length-1];
   };
 
   _g.Array.prototype.whose = function F(/*obj|fct*/condition)
@@ -183,6 +202,16 @@ module.exports = function () {
     return _creature;
   }
 
+  _g.Object.data = function(object){
+    var keys = Object.keys(object);
+    var values = Object.values(object);
+    var results = [];
+    for(var i = 0; i < keys.length; i++){
+      results.push(keys[i] + " : " + values[i]);
+    };
+    return results.join("\n");
+  }
+
   ///////////////////////////////////////////// STRING /////////////////////////////////////////////////////
 
   _g.String.prototype.includes = function (value) {
@@ -192,6 +221,48 @@ module.exports = function () {
   _g.String.prototype.remove = function (value) {
     return this.replace(new RegExp(value, "gm"), "");
   };
+
+  _g.String.prototype.toSentenceCase = function(){
+    var s = this.split(". ");
+    var r = [];
+    for(var i = 0; i < s.length; i++){
+      var line = s[i];
+     var done = line.charAt(0).toUpperCase()+line.substring(1).toLowerCase();
+      r.push(done);
+    }
+    return r.join(". ");
+  }
+
+  _g.String.prototype.toTitleCase = function(){
+    var s = this.split(" ");
+    var r = [];
+    for(var i = 0; i < s.length; i++){
+      var line = s[i];
+     var done = line.charAt(0).toUpperCase()+line.substring(1).toLowerCase();
+      r.push(done);
+    }
+    return r.join(" ");
+  }
+
+  _g.String.prototype.toUnicode = function(){
+    return this.toSource().substring(this.toSource().indexOf("\"")+1, this.toSource().lastIndexOf("\""));
+  }
+
+  _g.String.prototype.words = function(){
+    return this.match(/\b\w+?\b/gmi);
+  }
+
+  _g.String.prototype.sentences = function(){
+    return this.split(". ");
+  }
+
+  _g.String.prototype.lines = function(){
+    return this.replace(/\r/gm, "\n").split("\n");
+  };
+
+  _g.String.prototype.paragraphs = function(){
+    return this.split("\r");
+  }
 
   
 
