@@ -171,19 +171,15 @@ function _runUI2() {
 // module.exports.selection = _getSelection;
 
 function _getSelectedObjects() {
-    var objects = app.documents[0].selectedPageItems;
-    var cb = function (e) {
-        if (e.constructor.name == "Group") {
-            return e.allPageItems.map(function (ee) { return cb(ee) })
-        } else {
-            return [e]
+    function apgi(tgt){
+        if(tgt.allPageItems.length != 0){
+            return tgt.allPageItems;
+        }else{
+            return tgt;
         }
     }
-    var result = [];
-    objects.forEach(function(eee){
-        result.push.apply(result, cb(eee));
-    })
-    return result;
+    var sel = app.documents[0].selection.map(function(e){return apgi(e)});
+    return sel.flatten().map(function(e){if(e.constructor.name=="Group"){return null}else{return e}}).nonEmpty()
 };
 
 function _getContainedObjects(pageitem) {
@@ -198,27 +194,28 @@ function _getContainedObjects(pageitem) {
 
 function _identifyObject(obj) {
     var pageItemData = _loadPageItemModules();
-    var identifiers = [];
-    var objects = [];
+    
     for (var p in pageItemData) {
-        if (typeof pageItemData[p] == "object" && typeof pageItemData[p].identifier != "undefined") {
-            identifiers.push(pageItemData[p].identifier);
-            objects.push(p);
-        };
-    };
-
-    var results = identifiers.map(function (e, i) {
-        return e(obj);
-    });
-
-    var index = results.indexOf(true);
-    if (index == -1) { return undefined } else { return objects[index] };
+        if(p == "toString"){
+            continue
+        }
+        try{
+            if(pageItemData[p].identifier(obj)==true){
+                return pageItemData[p];
+            }else{
+                continue
+            }
+        }
+        catch(err){
+            //continue
+        }
+    }
 };
 
-function _composeUIData(selection) {
-    var strategies = selected.map(function (e) {
-        return _identifyObject(e);
-    });
+function _composeUIData(selected, strategies) {
+    // var strategies = selected.map(function (e) {
+    //     return _identifyObject(e);
+    // });
     var fail = strategies.indexOf(undefined);
     if (fail != -1) {
         aboutJS.log(["Cannot compose UIData object for PageItem Editor."], ["Identification failed for PageItem: ", selected[fail].name], ["InDesign ID: ", selected[fail].id, " in ", app.documents[0].name]);
@@ -230,10 +227,9 @@ function _composeUIData(selection) {
     var p = [];
     var w = "PageItems Editor";
     strategies.forEach(function (e, i) {
-        var _e = _loadPageItemModules()[e];
-        l.push(_e.label);
-        t.push(_e.control);
-        c.push(_applyInputModifier(_getContent(selection[i]), _e));
+        l.push(e.label);
+        t.push(e.control);
+        c.push(_applyInputModifier(_executeGetter(selected[i]), e));
         p.push(selected[i].name);
     });
 
@@ -263,22 +259,39 @@ function _applyInputModifier(content, strategy) {
     }
 };
 
+function _executeGetter(item, strategy){
+    if (!!strategy.contentGetter == false) {
+        return _getContent(item);
+    } else {
+        return strategy.contentGetter(item);
+    }
+}
+
+function _executeSetter(item, content, strategy){
+    if (!!strategy.contentSetter == false) {
+        return _setContent(item, content);
+    } else {
+        return strategy.contentSetter(item, content);
+    }
+}
+
 function _startEditor() {
     var selected = _getSelectedObjects();
     var strategies = selected.map(function (e) {
         return _identifyObject(e);
     });
-    var uiDataObject = _composeUIData(selected);
-    var previousContents = selected.map(function (e) {
-        return _getContent(e);
-    });
+    var uiDataObject = _composeUIData(selected, strategies);
+    // var previousContents = selected.map(function (e) {
+    //     return _getContent(e);
+    // });
     UI.setup(uiDataObject);
     UI.create();
     UI.run();
     UI.destroy();
     selected.forEach(function (e, i) {
         var content = _applyOutputModifier(UI.output[i], strategies[i]);
-        _setContent(e, content);
-        editorUtils.historyWrite(e, previousContents[i], content);
+        //$.writeln(content);
+        _executeSetter(e, content);
+        //editorUtils.historyWrite(e, previousContents[i], content);
     });
 }

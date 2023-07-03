@@ -9,11 +9,12 @@ item.asset = "ECDCenowka";
 item.place = "";
 
 function identify(item){
-    var a,b,c;
+    var a,b,c,d;
     (item.appliedObjectStyle.name=="ECDCenowka_obj_ramkaOpis")?a=true:a=false;
     (item.constructor.name=="TextFrame")?b=true:b=false;
     (item.paragraphs.length<4)?c=true:c=false;
-    return a&&b&&c;
+    (item.nonprinting == false)?d=true:d=false
+    return a&&b&&c&&d;
 }
 
 function placeOpis(contents){

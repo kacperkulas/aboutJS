@@ -78,6 +78,18 @@ module.exports = function () {
     return -1;
   };
 
+  _g.Array.prototype.flatten = function() {
+    var ret = [];
+    for(var i = 0; i < this.length; i++) {
+        if(this[i].constructor.name=="Array") {
+            ret = ret.concat(Array.prototype.flatten.call(this[i]));
+        } else {
+            ret.push(this[i]);
+        }
+    }
+    return ret;
+}
+
   _g.Array.prototype.firstItem = function(){
     return this[0];
   };

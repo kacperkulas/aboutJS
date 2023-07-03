@@ -1,4 +1,4 @@
-var item = aboutJS.utils.emptyObject("Opis Reklama");
+var item = aboutJS.utils.emptyObject("Uwagi Reklama");
 item.label = "Uwagi";
 item.control = "singleline"
 item.inputModifier = null;
@@ -8,11 +8,8 @@ item.library = "aboutJS_eurocash_pageItems.indl";
 item.asset = "ECDCenowka";
 item.place = "";
 
-module.exports = item;
 
 function identify(item){
-    var a,b,c;
-    (item.nonprinting==true)?a=true:a=false;
-    (item.parent.name.toLowerCase().indexOf("cenowka")!=-1)?b=true:b=false;
-    return a&&b;
+    return (item.nonprinting==true && item.appliedObjectStyle.name=="ECDCenowka_obj_ramkaUwagi")
 }
+module.exports = item;
