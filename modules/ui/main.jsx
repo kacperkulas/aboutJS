@@ -167,7 +167,7 @@ var UI = (function () {
     }
 
     function compose(uidata){
-        if(!!data||!!uidata==false){
+        if((!!data&&!!uidata)==false){
             aboutJS.log(["Warning: Cannot compose Interface."], ["UIData object or stringified resources were not"], ["passed either by parameter or UI.setup()."]);
             return false
         }

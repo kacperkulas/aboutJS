@@ -175,7 +175,7 @@ function _getSelectedObjects() {
         if(tgt.allPageItems.length != 0){
             return tgt.allPageItems;
         }else{
-            return tgt;
+            return [tgt];
         }
     }
     var sel = app.documents[0].selection.map(function(e){return apgi(e)});
@@ -216,11 +216,11 @@ function _composeUIData(selected, strategies) {
     // var strategies = selected.map(function (e) {
     //     return _identifyObject(e);
     // });
-    var fail = strategies.indexOf(undefined);
-    if (fail != -1) {
-        aboutJS.log(["Cannot compose UIData object for PageItem Editor."], ["Identification failed for PageItem: ", selected[fail].name], ["InDesign ID: ", selected[fail].id, " in ", app.documents[0].name]);
-        return undefined;
-    }
+    // var fail = strategies.indexOf(undefined);
+    // if (fail != -1) {
+    //     aboutJS.log(["Cannot compose UIData object for PageItem Editor."], ["Identification failed for PageItem: ", selected[fail].name], ["InDesign ID: ", selected[fail].id, " in ", app.documents[0].name]);
+    //     return undefined;
+    // }
     var l = [];
     var t = [];
     var c = [];
@@ -229,7 +229,7 @@ function _composeUIData(selected, strategies) {
     strategies.forEach(function (e, i) {
         l.push(e.label);
         t.push(e.control);
-        c.push(_applyInputModifier(_executeGetter(selected[i]), e));
+        c.push(_applyInputModifier(_executeGetter(selected[i]), e),e);
         p.push(selected[i].name);
     });
 
@@ -280,6 +280,9 @@ function _startEditor() {
     var strategies = selected.map(function (e) {
         return _identifyObject(e);
     });
+    $.writeln(Object.data(s)); //DEBUG
+    $.writeln(Object.data(strategies)); //DEBUG
+    
     var uiDataObject = _composeUIData(selected, strategies);
     // var previousContents = selected.map(function (e) {
     //     return _getContent(e);
