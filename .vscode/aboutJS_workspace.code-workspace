@@ -14,6 +14,24 @@
 		"js/ts.implicitProjectConfig.target": "ES3",
 		"js/ts.implicitProjectConfig.module": "CommonJS",
 		"typescript.preferences.includePackageJsonAutoImports": "off",
+		"extendscript.advanced.applicationSpecifierOverrides": [
+			
+		],
 		
+	},
+	"launch": {
+		"version": "0.2.0",
+		"configurations": [
+			{
+				"type": "extendscript-debug",
+				"request": "attach",
+				"name": "Attach to ExtendScript Engine"
+			},
+			{
+				"type": "extendscript-debug",
+				"request": "launch",
+				"name": "Launch Script in ExtendScript Engine"
+			}
+		]
 	}
 }
