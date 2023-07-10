@@ -10,8 +10,8 @@ item.contentSetter = setter;
 var standardPath = "file:/Volumes/lublin/_EUROCASH/EUROCASH%20FOTO/";
 
 function identify(item) {
-    return ("TextFrame, Rectangle, Image, Graphic".indexOf(item.constructor.name)!=-1) && (item.name.search(/foto/i) != -1);
-}
+    return ("TextFrame, Rectangle, Image, Graphic".indexOf(item.constructor.name)!=-1) && ((item.name.search(/foto/i) != -1));
+}//TODO: lepsza identyfikacja
 
 function input(string) {
     return string.split("/").pop().split(".")[0];

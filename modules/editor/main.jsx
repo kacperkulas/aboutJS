@@ -1,7 +1,7 @@
 var UI = aboutJS.require("ui").UI;
 var UIData = aboutJS.require("ui").UIData;
 var editorUtils = aboutJS.require("editor/utils.jsx");
-
+var selection = aboutJS.require("selection");
 
 var currentPageItem = null;
 var pageItemData = aboutJS.utils.emptyObject("PageItem Processing Data");
@@ -192,7 +192,7 @@ function _getContainedObjects(pageitem) {
     }
 }
 
-function _identifyObject(obj) {
+function _getStrategy(obj) {
     var pageItemData = _loadPageItemModules();
     
     for (var p in pageItemData) {
@@ -212,35 +212,30 @@ function _identifyObject(obj) {
     }
 };
 
-function _composeUIData(selected, strategies) {
-    // var strategies = selected.map(function (e) {
-    //     return _identifyObject(e);
-    // });
-    // var fail = strategies.indexOf(undefined);
-    // if (fail != -1) {
-    //     aboutJS.log(["Cannot compose UIData object for PageItem Editor."], ["Identification failed for PageItem: ", selected[fail].name], ["InDesign ID: ", selected[fail].id, " in ", app.documents[0].name]);
-    //     return undefined;
-    // }
-    var l = [];
-    var t = [];
-    var c = [];
-    var p = [];
-    var w = "PageItems Editor";
-    strategies.forEach(function (e, i) {
-        l.push(e.label);
-        t.push(e.control);
-        c.push(_applyInputModifier(_executeGetter(selected[i]), e),e);
-        p.push(selected[i].name);
+function _createUIDataCallback(pageitem, strategy){
+    var content = _executeGetter(pageitem, strategy);
+    var modifiedContent = _applyInputModifier(content, strategy);
+    return{
+        label: strategy.label,
+        type: strategy.control,
+        content: modifiedContent,
+        panelName: (pageitem.name || pageitem.constructor.name)
+    }
+}
+
+function _composeUIData(selected) {
+    var uiElements = selected.map(function(e){
+        var strategy = _getStrategy(e);
+        return _createUIDataCallback(e, strategy);
     });
 
-    $.writeln([t.join(","), l.join(","), c.join(","), p.join(","), w].join("\n"));
-    if (p.join("").length >= 42) { p = selected.length + " PageItems" };
-    if ([l.length, t.length, c.length, selected.length].unique().length == 1) {
-        return new UIData(t, l, c, p, w);
-    } else {
-        aboutJS.log(["Cannot compose UIData object for PageItem Editor."], ["Elements missing for UIData constructor."], ["Check if strategies have properly defined elements."]);
-        return undefined
+    uiElements.get = function(key){
+        var ret = this.map(function(e){if(!!e[key]==true){return e[key]}else{return null}});
+        return ret;
     }
+
+    return new UIData(uiElements.get("type"), uiElements.get("label"), uiElements.get("content"), uiElements.get("panelName"), "PageItem Editor");
+
 }
 
 function _applyOutputModifier(content, strategy) {
@@ -276,14 +271,12 @@ function _executeSetter(item, content, strategy){
 }
 
 function _startEditor() {
-    var selected = _getSelectedObjects();
+    var selected = selection.editables;
     var strategies = selected.map(function (e) {
         return _identifyObject(e);
     });
-    $.writeln(Object.data(s)); //DEBUG
-    $.writeln(Object.data(strategies)); //DEBUG
     
-    var uiDataObject = _composeUIData(selected, strategies);
+    var uiDataObject = _composeUIData(selected);
     // var previousContents = selected.map(function (e) {
     //     return _getContent(e);
     // });
@@ -294,7 +287,7 @@ function _startEditor() {
     selected.forEach(function (e, i) {
         var content = _applyOutputModifier(UI.output[i], strategies[i]);
         //$.writeln(content);
-        _executeSetter(e, content);
+        _executeSetter(e, content, strategies[i]);
         //editorUtils.historyWrite(e, previousContents[i], content);
     });
 }

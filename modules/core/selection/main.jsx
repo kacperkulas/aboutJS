@@ -15,7 +15,7 @@ var selection = (function(){
         if(_s.length == 0){
             for(var key in iface){
                 if(key !== "toString" && key !== "update"){
-                    iface[key] = undefined;
+                    (iface[key] instanceof Array) ? iface[key] = [] : iface[key] = undefined;
                 }
             };
             return;
@@ -23,12 +23,12 @@ var selection = (function(){
         iface.firstItem = _s[0];
         iface.lastItem = _s[_s.length-1];
         iface.items = _getAllComponents([_s].flatten());
-        iface.editables = items.map(function(e){if(e instanceof Group){return null}else{return e}}).nonEmpty();
-        iface.groups = items.map(function(e){if(e instanceof Group){return e}else{return null}}).nonEmpty();
-        iface.rectangles = items.map(function(e){if(e instanceof Rectangle){return e}else{return null}}).nonEmpty();
-        iface.textframes = items.map(function(e){if(e instanceof TextFrame){return e}else{return null}}).nonEmpty();
-        iface.graphics = rectangles.map(function(e){if(e.allGraphics.length > 0){return e.allGraphics}else{return null}}).flatten().nonEmpty();
-        iface.links = graphics.map(function(e){if(e.itemLink instanceof Link){return e.itemLink}else{return null}}).flatten().nonEmpty();
+        iface.editables = iface.items.map(function(e){if(e instanceof Group){return null}else{return e}}).nonEmpty();
+        iface.groups = iface.items.map(function(e){if(e instanceof Group){return e}else{return null}}).nonEmpty();
+        iface.rectangles = iface.items.map(function(e){if(e instanceof Rectangle){return e}else{return null}}).nonEmpty();
+        iface.textframes = iface.items.map(function(e){if(e instanceof TextFrame){return e}else{return null}}).nonEmpty();
+        iface.graphics = iface.rectangles.map(function(e){if(e.allGraphics.length > 0){return e.allGraphics}else{return null}}).nonEmpty();
+        iface.links = iface.graphics.map(function(e){if(e.itemLink instanceof Link){return e.itemLink}else{return null}}).flatten().nonEmpty();
     };
 
     function _removeHandlers(){
@@ -56,3 +56,5 @@ var selection = (function(){
     _addHandlers();
     return iface;    
 })();
+
+module.exports = selection;

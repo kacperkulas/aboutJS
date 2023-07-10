@@ -81,7 +81,7 @@ module.exports = function () {
   _g.Array.prototype.flatten = function() {
     var ret = [];
     for(var i = 0; i < this.length; i++) {
-        if(this[i].constructor.name=="Array") {
+        if(this[i] instanceof Array) {
             ret = ret.concat(Array.prototype.flatten.call(this[i]));
         } else {
             ret.push(this[i]);
