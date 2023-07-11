@@ -223,7 +223,8 @@ function _createUIDataCallback(pageitem, strategy){
     }
 }
 
-function _composeUIData(selected) {
+function _composeUIData(selection) {
+    var selected = [selection].flatten();
     var uiElements = selected.map(function(e){
         var strategy = _getStrategy(e);
         return _createUIDataCallback(e, strategy);
@@ -271,9 +272,9 @@ function _executeSetter(item, content, strategy){
 }
 
 function _startEditor() {
-    var selected = selection.editables;
+    var selected = selection.frames;
     var strategies = selected.map(function (e) {
-        return _identifyObject(e);
+        return _getStrategy(e);
     });
     
     var uiDataObject = _composeUIData(selected);
