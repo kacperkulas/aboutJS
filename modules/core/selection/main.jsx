@@ -1,7 +1,7 @@
 var selection = (function(){
     var iface = aboutJS.utils.emptyObject("Selection Utilities");
-    iface.firstItem = undefined;
-    iface.lastItem = undefined;
+    iface.firstitem = undefined;
+    iface.lastitem = undefined;
     iface.items = [];
     iface.groups = [];
     iface.textframes = [];
@@ -20,15 +20,16 @@ var selection = (function(){
             };
             return;
         }
-        iface.firstItem = _s[0];
-        iface.lastItem = _s[_s.length-1];
+        iface.firstitem = _s[0];
+        iface.lastitem = _s[_s.length-1];
         iface.items = _getAllComponents([_s].flatten());
         iface.editables = iface.items.map(function(e){if(e instanceof Group){return null}else{return e}}).nonEmpty();
+        iface.frames = iface.items.map(function(e){if (e instanceof TextFrame || e instanceof Rectangle){return e}else{return null}}).nonEmpty();
         iface.groups = iface.items.map(function(e){if(e instanceof Group){return e}else{return null}}).nonEmpty();
         iface.rectangles = iface.items.map(function(e){if(e instanceof Rectangle){return e}else{return null}}).nonEmpty();
         iface.textframes = iface.items.map(function(e){if(e instanceof TextFrame){return e}else{return null}}).nonEmpty();
-        iface.graphics = iface.rectangles.map(function(e){if(e.allGraphics.length > 0){return e.allGraphics}else{return null}}).nonEmpty();
-        iface.links = iface.graphics.map(function(e){if(e.itemLink instanceof Link){return e.itemLink}else{return null}}).flatten().nonEmpty();
+        iface.graphics = (iface.firstitem.allGraphics.length > 0) ? iface.firstitem.allGraphics : ((iface.firstitem instanceof Image) ? [iface.firstitem] : new Array(0));
+        iface.links = iface.graphics.map(function(e){if(typeof e.itemLink !== "undefined"){return e.itemLink}else{return null}}).flatten().nonEmpty();
     };
 
     function _removeHandlers(){
@@ -54,6 +55,7 @@ var selection = (function(){
     };
 
     _addHandlers();
+    _update();
     return iface;    
 })();
 

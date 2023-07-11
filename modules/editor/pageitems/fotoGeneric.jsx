@@ -10,7 +10,13 @@ item.contentSetter = setter;
 var standardPath = "file:/Volumes/lublin/_EUROCASH/EUROCASH%20FOTO/";
 
 function identify(item) {
-    return ("TextFrame, Rectangle, Image, Graphic".indexOf(item.constructor.name)!=-1) && ((item.name.search(/foto/i) != -1));
+    if(item instanceof Rectangle && (item.name.toLowerCase().indexOf("foto")!=-1)){
+        return true
+    }else if(item instanceof Image && item.parent.name.toLowerCase().indexOf("foto")!=-1){
+        return true
+    }else{
+        return false
+    }
 }//TODO: lepsza identyfikacja
 
 function input(string) {
@@ -22,48 +28,77 @@ function output(string) {
 };
 
 function getter(item) {
-    var _cnt;
-        if (item.contentType == ContentType.TEXT_TYPE) {
-            if (typeof item.contents == "undefined" || item.contents == "") {
-                item.contentType = ContentType.GRAPHIC_TYPE;
-                item.place(output(0));
-            } else {
-                _cnt = item.contents;
-                item.contents = "";
-                item.contentType = ContentType.GRAPHIC_TYPE;
-                item.place(output(_cnt));
-            }
-    };
-
-    if (item.allGraphics.length == 0) {
-        item.place(output(0));
+    var _item;
+    switch(true){
+        case item instanceof Rectangle:
+        case item instanceof TextFrame:
+            _item = item;
+            break;
+        case item instanceof Image:
+        case item instanceof Graphic:
+            _item = item.parent;
+            break;
     }
 
-    return item.allGraphics[0].itemLink.linkResourceURI;
+    if (_item.contentType == ContentType.TEXT_TYPE && File(output(item.contents)).exists == false || _item.allGraphics.length == 0){
+        return null
+    }else{
+        return (_item.contentType == ContentType.GRAPHIC_TYPE) ? _item.allGraphics[0].itemLink.linkResourceURI : output(_item.contents);
+    }
 };
 
 function setter(item, content) {
-    if(File(content.replace("file:", "")).exists==false){
-        if(item.allGraphics.length != 0){
-            item.allGraphics[0].remove();
-        }
-        item.contentType = ContentType.TEXT_TYPE;
-        item.contents = input(content);
-        return
-    }else{
-        if(item.contentType == ContentType.TEXT_TYPE){
-            item.contents = "";
-            item.contentType = ContentType.GRAPHIC_TYPE;
-            item.place(content);
-        }else{
-            if(item.allGraphics.length == 0){
-                item.place(content);
-            }else{
-                item.itemLink.reinitLink(content);
-            }
-        }
+    var _item;
+    switch(true){
+        case item instanceof Rectangle:
+        case item instanceof TextFrame:
+            _item = item;
+            break;
+        case item instanceof Image:
+        case item instanceof Graphic:
+            _item = item.parent;
+            break;
     }
 
+    if(File(content).exists){
+        if(_item instanceof Rectangle){
+            if(_item.allGraphics.length == 0){
+                _item.place(File(content))
+            }else{
+                _item.allGraphics[0].itemLink.reinitLink(content);
+            }
+        }
+        if(_item instanceof TextFrame){
+            _item.contents = "";
+            _item.contentType = ContentType.GRAPHIC_TYPE;
+            _item.place(File(content));
+        }
+        return true
+    }else{
+        if(_item instanceof TextFrame){
+            _item.contents = input(content);
+            _item.textFramePreferences.verticalJustification = VerticalJustification.CENTER_ALIGN;
+            _item.texts.everyItem().justification = Justification.CENTER_ALIGN;
+            _item.texts.everyItem().fillColor = "C=4 M=99 Y=85 K=0";
+            _item.texts.everyItem().appliedFont = "Lato-Bold";
+            _item.texts.everyItem().pointSize = 14;
+            return true
+        }else{
+            if(_item.allGraphics.length > 0){
+                _item.allGraphics[0].remove();
+            }
+            _item.contentType = ContentType.TEXT_TYPE;
+            _item.contents = input(content);
+            _item.textFramePreferences.verticalJustification = VerticalJustification.CENTER_ALIGN;
+            _item.texts.everyItem().justification = Justification.CENTER_ALIGN;
+            _item.texts.everyItem().fillColor = "C=4 M=99 Y=85 K=0";
+            _item.texts.everyItem().appliedFont = "Lato-Bold";
+            _item.texts.everyItem().pointSize = 14;
+
+            return true
+        }
+        return false
+    }
 }
 
 module.exports = item;
