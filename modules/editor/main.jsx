@@ -194,22 +194,24 @@ function _getContainedObjects(pageitem) {
 
 function _getStrategy(obj) {
     var pageItemData = _loadPageItemModules();
-    
+    var strategy = undefined;
     for (var p in pageItemData) {
         if(p == "toString"){
             continue
         }
         try{
             if(pageItemData[p].identifier(obj)==true){
-                return pageItemData[p];
+                strategy = pageItemData[p];
             }else{
                 continue
             }
         }
         catch(err){
+            
             //continue
         }
     }
+    return strategy;
 };
 
 function _createUIDataCallback(pageitem, strategy){
@@ -227,7 +229,11 @@ function _composeUIData(selection) {
     var selected = [selection].flatten();
     var uiElements = selected.map(function(e){
         var strategy = _getStrategy(e);
-        return _createUIDataCallback(e, strategy);
+        if(typeof strategy == "undefined"){
+            return null
+        }else{
+            return _createUIDataCallback(e, strategy);
+        }
     });
 
     uiElements.get = function(key){
