@@ -20,6 +20,9 @@ function identify(item) {
 }
 
 function input(string) {
+    if(string == ""){
+        return 
+    }
     return string.split("/").pop().split(".")[0];
 };
 
@@ -50,6 +53,9 @@ function getter(item) {
 };
 
 function setter(item, content) {
+    if(typeof content == "undefined"){
+        return false
+    }
     var _item;
     switch (true) {
         case item instanceof Rectangle:

@@ -13,6 +13,7 @@ function methodDebugger (method, args){
        return $.writeln(_getLine(err));
     };
 };
+
 function _getDeclaredVariables(thisArg, namespace){
     var differences = [];
     var thisKeys = Object.keys(thisArg);
@@ -28,15 +29,15 @@ function _isModule(string){
 
 
 
-function _analyze(method, args){
-    switch(true){
-        case method instanceof Function:
-            var fnBody = method.toString();
-            break;
-        case method instanceof File:
-            var fnBody = 
-        case method instanceof Function:
-    }
-}
+// function _analyze(method, args){
+//     switch(true){
+//         case method instanceof Function:
+//             var fnBody = method.toString();
+//             break;
+//         case method instanceof File:
+//             var fnBody = 
+//         case method instanceof Function:
+//     }
+// }
 
 module.exports.method = methodDebugger;

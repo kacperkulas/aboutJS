@@ -229,17 +229,22 @@ function _composeUIData(selection) {
     var selected = [selection].flatten();
     var uiElements = selected.map(function(e){
         var strategy = _getStrategy(e);
+        $.writeln(strategy); //DEBUG
+        
         if(typeof strategy == "undefined"){
             return null
         }else{
             return _createUIDataCallback(e, strategy);
         }
-    });
-
+    }).nonEmpty();
+    $.writeln(uiElements); //DEBUG
+    
     uiElements.get = function(key){
         var ret = this.map(function(e){if(!!e[key]==true){return e[key]}else{return null}});
         return ret;
     }
+
+    if(uiElements.length == 0){return}
 
     return new UIData(uiElements.get("type"), uiElements.get("label"), uiElements.get("content"), uiElements.get("panelName"), "PageItem Editor");
 
