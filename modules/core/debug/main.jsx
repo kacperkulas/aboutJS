@@ -61,7 +61,7 @@ function errorLine(err) {
         _file = code;
     }
     var _offendingLine = _srcString[_lineIndex].replace("\t", "");
-    var msg = [("[ ERROR ]: " + err.message),
+    var msg = ["\n".pad("r", 101, String.SHADE1) +"\n", ("[ ERROR ]: " + err.message),
     ("[ Line " + _lineIndex + " ]: " + _offendingLine.replace(/\t/g, "")), _file].join("\n");
     if (errorLine.toConsole) {
         return $.writeln(msg);
