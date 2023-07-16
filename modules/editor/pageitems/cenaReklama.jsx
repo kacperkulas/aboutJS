@@ -1,5 +1,5 @@
 var item = aboutJS.utils.emptyObject("Cena Reklama");
-item.label = "Cena";
+item.label = "Cena(R)";
 item.control = "singleline"
 item.inputModifier = displayCena;
 item.outputModifier = formatCena;

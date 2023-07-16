@@ -1,3 +1,19 @@
+
+function UserInterface(){
+    this.currentIndex = 0;
+    this.window = undefined;
+    this.container = undefined;
+    this.controlGroups = [];
+    this.controls = [];
+    this.input = [];
+    this.output = [];
+    this.isReady = false;
+}
+
+UserInterface.prototype = aboutJS.utils.emptyObject("[object UserInterface]");
+
+
+
 var UI = (function () {
     var currentIndex = 0;
     var launched = false;
@@ -46,9 +62,9 @@ var UI = (function () {
     };
 
     function _label(text) {
-        var label = controlGroups[currentIndex].add("statictext", undefined, undefined, { name: "label_" + currentIndex });
+        var label = controlGroups[currentIndex].add("statictext", undefined, undefined, { name: "label_" + currentIndex, multiline: true });
         label.text = text;
-        label.preferredSize.width = 50;
+        label.preferredSize.width = 70;
         label.justify = "center";
     }
 
@@ -187,6 +203,23 @@ var UI = (function () {
     return rtn;
 
 })();
+
+function UIControls(type, label, content){
+    this.type = type;
+    this.label = label;
+    this.content = content;
+}
+
+UIControls.add = function(args){
+    if(args instanceof Array){
+        
+    }
+}
+
+UIControls.prototype = aboutJS.utils.emptyObject("[object UIControls]");
+UIControls.prototype.add = function(args){
+    
+}
 
 function UIData(t, l, c, p, w) {
     this.types = t;

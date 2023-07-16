@@ -52,10 +52,10 @@ module.exports = function () {
     return _result;
   };
 
-  _g.Array.prototype.nonEmpty = function(){
+  _g.Array.prototype.nonEmpty = function () {
     var _a = this;
-    for(var i = _a.length-1; i >= 0; i--){
-      if(_a[i]==undefined || _a[i]==null || _a[i]==NaN || _a[i]==""){
+    for (var i = _a.length - 1; i >= 0; i--) {
+      if (_a[i] == undefined || _a[i] == null || _a[i] == NaN || _a[i] == "") {
         _a.remove(i);
         continue;
       }
@@ -78,24 +78,44 @@ module.exports = function () {
     return -1;
   };
 
-  _g.Array.prototype.flatten = function() {
+  _g.Array.prototype.flatten = function () {
     var ret = [];
-    for(var i = 0; i < this.length; i++) {
-        if(this[i] instanceof Array) {
-            ret = ret.concat(Array.prototype.flatten.call(this[i]));
-        } else {
-            ret.push(this[i]);
-        }
+    for (var i = 0; i < this.length; i++) {
+      if (this[i] instanceof Array) {
+        ret = ret.concat(Array.prototype.flatten.call(this[i]));
+      } else {
+        ret.push(this[i]);
+      }
     }
     return ret;
-}
+  }
 
-  _g.Array.prototype.firstItem = function(){
+  _g.Array.prototype.get = function (key, flag) {
+    if (key instanceof String == false) {
+      return undefined;
+    };
+    var result = [];
+    var test = Object.assign(new Array, this);
+    for (var i = 0; i < test.length; i++) {
+      result.push(Object.prototype.getValue.call(test[i], key));
+    };
+    if (flag == true) {
+      for (var i = result.length - 1; i >= 0; i--) {
+        if (result[i] == null) {
+          result = result.remove(i);
+        }
+      }
+    }
+    $.writeln(test, "\n\n", result);
+    return result
+  }
+
+  _g.Array.prototype.firstItem = function () {
     return this[0];
   };
 
-  _g.Array.prototype.lastItem = function(){
-    return this[this.length-1];
+  _g.Array.prototype.lastItem = function () {
+    return this[this.length - 1];
   };
 
   _g.Array.prototype.whose = function F(/*obj|fct*/condition)
@@ -214,15 +234,26 @@ module.exports = function () {
     return _creature;
   }
 
-  _g.Object.data = function(object){
+  _g.Object.data = function (object) {
     var keys = Object.keys(object);
     var values = Object.values(object);
     var results = [];
-    for(var i = 0; i < keys.length; i++){
+    for (var i = 0; i < keys.length; i++) {
       results.push(keys[i] + " : " + values[i]);
     };
     return results.join("\n");
+
   }
+
+  ///////////////////////////////////////////// math /////////////////////////////////////////////////////
+
+  _g.Math.neg = function(a){
+    return (a == 0) ? 0 : -1*a;
+  }
+
+  _g.Math.absDelta = function(a,b){
+    return Math.abs(Math.abs(a) - Math.abs(b));
+  };
 
   ///////////////////////////////////////////// STRING /////////////////////////////////////////////////////
 
@@ -230,56 +261,91 @@ module.exports = function () {
     return (this.indexOf(value) !== -1);
   };
 
-  _g.String.prototype.remove = function (value) {
-    return this.replace(new RegExp(value, "gm"), "");
+  _g.String.prototype.remove = function () {
+    var replacements = Object.values(arguments);
+    var string = this;
+    replacements.forEach(function (e) {
+      string = string.replace(RegExp(e, "gm"), "");
+    })
+    return string;
   };
 
-  _g.String.prototype.toSentenceCase = function(){
+  _g.String.prototype.toSentenceCase = function () {
     var s = this.split(". ");
     var r = [];
-    for(var i = 0; i < s.length; i++){
+    for (var i = 0; i < s.length; i++) {
       var line = s[i];
-     var done = line.charAt(0).toUpperCase()+line.substring(1).toLowerCase();
+      var done = line.charAt(0).toUpperCase() + line.substring(1).toLowerCase();
       r.push(done);
     }
     return r.join(". ");
   }
 
-  _g.String.prototype.toTitleCase = function(){
+  _g.String.prototype.toTitleCase = function () {
     var s = this.split(" ");
     var r = [];
-    for(var i = 0; i < s.length; i++){
+    for (var i = 0; i < s.length; i++) {
       var line = s[i];
-     var done = line.charAt(0).toUpperCase()+line.substring(1).toLowerCase();
+      var done = line.charAt(0).toUpperCase() + line.substring(1).toLowerCase();
       r.push(done);
     }
     return r.join(" ");
   }
 
-  _g.String.prototype.toUnicode = function(){
-    return this.toSource().substring(this.toSource().indexOf("\"")+1, this.toSource().lastIndexOf("\""));
+  _g.String.prototype.toUnicode = function () {
+    return this.toSource().substring(this.toSource().indexOf("\"") + 1, this.toSource().lastIndexOf("\""));
   }
 
-  _g.String.prototype.words = function(){
+  _g.String.prototype.words = function () {
     return this.match(/\b\w+?\b/gmi);
   }
 
-  _g.String.prototype.sentences = function(){
+  _g.String.prototype.sentences = function () {
     return this.split(". ");
   }
 
-  _g.String.prototype.lines = function(){
+  _g.String.prototype.lines = function () {
     return this.replace(/\r/gm, "\n").split("\n");
   };
 
-  _g.String.prototype.paragraphs = function(){
+  _g.String.prototype.paragraphs = function () {
     return this.split("\r");
   }
 
-  
+  _g.String.prototype.pad = function (side, to, using) {
+    var _to = (typeof to == "string") ? to.length : to;
+    var _using = (typeof using == "undefined") ? " " : using;
+    var _side = (typeof side == "string") ? side : ((typeof side == "number" && side < 0) ? "l" : "r");
+    var _deltaL = Math.absDelta(this.length, _to);
+    if(this.length>_to){
+      return //tutaj wolac trim()
+    }else if(this.length == _to){
+      return this
+    }else{
+      var padding = new Array(_deltaL + 1).join(_using);
+    if (_side.toLowerCase().charAt(0) == "l") {
+      var _string = padding + this;
+    } else {
+      var _string = this + padding;
+    }
+    return _string;
+    }    
+  };
 
-  
+
+
+
+
   _g.String.EMPTY = "\u200B";
+  _g.String.CIRCLE = "\u25CF";
+  _g.String.TRIANGLE_RIGHT = "\u25B6";
+  _g.String.TRIANGLE_LEFT = "\u25C0";
+  _g.String.SQUARE = "\u25A0";
+  _g.String.RECTANGLE = "\u25AE";
+  _g.String.SHADE1 = "\u2591";
+  _g.String.SHADE2 = "\u2592";
+  _g.String.SHADE3 = "\u2593";
+  _g.String.SHADE4 = "\u2588";
 
 
 

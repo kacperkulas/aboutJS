@@ -1,5 +1,5 @@
 var item = aboutJS.utils.emptyObject("Opis Reklama");
-item.label = "Opis";
+item.label = "Opis(R)";
 item.control = "multiline"
 item.inputModifier = null;
 item.outputModifier = formatOpis;
