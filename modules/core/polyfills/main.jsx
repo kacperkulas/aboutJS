@@ -11,6 +11,17 @@ module.exports = function () {
 
   var _g = $.global;
 
+  _g.variable = function variable(v, thisArg) {
+    if (typeof thisArg === "undefined") { thisArg = this }
+    if (typeof v === "undefined") {
+      return undefined
+    }
+    for (var k in thisArg) {
+      if (thisArg[k] === v) { return k }
+    }
+    return undefined
+  }
+
   /////////////////////////////////////////////   ARRAY   //////////////////////////////////////////////////////
 
   _g.Array.prototype.map = function (callback, thisArg) {
@@ -167,9 +178,10 @@ module.exports = function () {
 
   /////////////////////////////////////////////   OBJECT   //////////////////////////////////////////////////////
 
-  _g.Object.prototype.setPrototypeOf = function setPrototypeOf(object, proto) {
-    object.__proto__ = proto;
-    return object;
+  _g.Object.prototype.setPrototypeOf = function setPrototypeOf(prototype, thisArg) {
+    var _this = thisArg || this;
+    _this.__proto__ = prototype;
+    return _this;
   };
 
   _g.Object.prototype.setProperty = function (property, value) {
@@ -242,16 +254,51 @@ module.exports = function () {
       results.push(keys[i] + " : " + values[i]);
     };
     return results.join("\n");
+  };
 
+  _g.Object.EMPTY = function (name) {
+    var _name = (name || "[object EmptyObject]");
+    Object.prototype.setPrototypeOf.call(this, aboutJS.utils.emptyObject(_name));
+    this.__class__ = "Object"
+  }
+
+  ///////////////////////////////////////////// PROTOTYPE /////////////////////////////////////////////////////
+
+  function Class() {
+    this.__class = String(arguments[0]).toSentenceCase();
+    var _cBody = 'return function %1(){};'
+    var _constructor = $.global[this.__class] = Function(_cBody.replace("%1", this.__class))();
+    _constructor.__type__ = this.constructor.__type__;
+    _constructor.__class = this.__class;
+    _constructor.prototype.__proto__ = this.constructor.prototype;
+    _constructor.prototype.constructor = $.global[this.__class];
+    _constructor.prototype.toString = function () {
+      return "[" + (_constructor.__type__).toLowerCase() + " " + _constructor.__class + "]";
+    };
+    return _constructor
+  };
+  Class.__type__ = "Class";
+  Class.prototype.__proto__ = null;
+  Class.prototype.constructor = Class;
+  Class.prototype.toString = function () {
+    return "[" + (this.constructor.__type__).toLowerCase() + " " + this.__class + "]";
+  }
+
+  //Instances of new class
+
+
+  Class.extends = function (superclass) {
+    var _constructor = $.global
+    var _prototype = this.prototype.constructor.call(null, this.__proto__);
   }
 
   ///////////////////////////////////////////// math /////////////////////////////////////////////////////
 
-  _g.Math.neg = function(a){
-    return (a == 0) ? 0 : -1*a;
+  _g.Math.neg = function (a) {
+    return (a == 0) ? 0 : -1 * a;
   }
 
-  _g.Math.absDelta = function(a,b){
+  _g.Math.absDelta = function (a, b) {
     return Math.abs(Math.abs(a) - Math.abs(b));
   };
 
@@ -317,19 +364,19 @@ module.exports = function () {
     var _using = (typeof using == "undefined") ? " " : using;
     var _side = (typeof side == "string") ? side : ((typeof side == "number" && side < 0) ? "l" : "r");
     var _deltaL = Math.absDelta(this.length, _to);
-    if(this.length>_to){
+    if (this.length > _to) {
       return //tutaj wolac trim()
-    }else if(this.length == _to){
+    } else if (this.length == _to) {
       return this
-    }else{
-      var padding = new Array(_deltaL + 1).join(_using);
-    if (_side.toLowerCase().charAt(0) == "l") {
-      var _string = padding + this;
     } else {
-      var _string = this + padding;
+      var padding = new Array(_deltaL + 1).join(_using);
+      if (_side.toLowerCase().charAt(0) == "l") {
+        var _string = padding + this;
+      } else {
+        var _string = this + padding;
+      }
+      return _string;
     }
-    return _string;
-    }    
   };
 
 
