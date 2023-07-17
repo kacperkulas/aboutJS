@@ -28,7 +28,14 @@ function _isModule(string) {
 }
 
 
-
+function quickDebug(method, args){
+    errorLine.toConsole = true;
+    try{
+        method(args);
+    }catch(err){
+        errorLine(err);
+    }
+}
 // function _analyze(method, args){
 //     switch(true){
 //         case method instanceof Function:
@@ -41,7 +48,7 @@ function _isModule(string) {
 // }
 
 function errorLine(err) {
-    var _lineIndex = err["line"] + 1;
+    var _lineIndex = err["line"] - 1;
     var _srcString = err["source"].split("\n")
     var _file = "[ File Name ]: " + err["fileName"];
     if (_file == "[ File Name ]: ") {

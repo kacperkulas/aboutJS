@@ -81,47 +81,51 @@ function UserInterface() {
     this.output = [];
 
     this.isReady = false;
+
+    UserInterface.activeInstance = this;
 }
 
 
+
+UserInterface.activeInstance = null;
 UserInterface.constructors = aboutJS.utils.emptyObject("UserInterface elements constructors");
-UserInterface.constructors.group = function(target) {
-    var controlsGroup = target.container.add("group", undefined, { name: "controlsGroup_" + target.controlGroups.length });
+UserInterface.constructors.group = function() {
+    var controlsGroup = this.container.add("group", undefined, { name: "controlsGroup_" + this.controlGroups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
 
-    controlsGroup.index = target.controlGroups.push(controlsGroup) - 1;
-    return target.container['controlsGroup_' + controlsGroup.index];
+    controlsGroup.index = this.controlGroups.push(controlsGroup) - 1;
+    return this.container['controlsGroup_' + controlsGroup.index];
 };
-UserInterface.constructors.label = function(text, dimensions, target) {
-    var _n = (typeof target["label"] != "undefined") ? "control" : "label";
-    var label = target.add("statictext", undefined, undefined, { name: _n, multiline: true });
+UserInterface.constructors.label = function(text) {
+    var _n = (typeof this["label"] != "undefined") ? "control" : "label";
+    var label = this.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
-    label.preferredSize.width = dimensions.width;
-    label.preferredSize.height = dimensions.height;
+    label.preferredSize.width = UserInterface.defaults.control.width;
+    label.preferredSize.height = UserInterface.defaults.lineHeight;
     label.justify = "center";
-    label.index = target.index;
-    return target[_n];
+    label.index = this.index;
+    return this[_n];
 };
-UserInterface.constructors.singleline = function(text, dimensions, target) {
-    var control = target.add('edittext {properties: {name: "control", multiline: false}}');
+UserInterface.constructors.singleline = function(text, width, height) {
+    var control = this.add('edittext {properties: {name: "control", multiline: false}}');
     control.text = text;
-    control.preferredSize.width = dimensions.width;
-    control.preferredSize.height = dimensions.height;
+    control.preferredSize.width = (width || UserInterface.defaults.control.width)
+    control.preferredSize.height = (height || UserInterface.defaults.lineHeight);
     control.alignment = ["left", "fill"];
-    control.index = target.index;
-    return target["control"];
+    control.index = this.index;
+    return this["control"];
 };
-UserInterface.constructors.multiline = function(text, dimensions, target) {
-    var control = target.add('edittext {properties: {name: "control", multiline: true}}');
+UserInterface.constructors.multiline = function(text, width, height) {
+    var control = this.add('edittext {properties: {name: "control", multiline: true}}');
     control.text = text;
-    control.preferredSize.width = dimensions.width;
-    control.preferredSize.height = dimensions.height;
+    control.preferredSize.width = (width || UserInterface.defaults.control.width)
+    control.preferredSize.height = (height || UserInterface.defaults.lineHeight*text.lines().length);
     control.alignment = ["left", "fill"];
-    control.index = target.index;
-    return target["control"];
+    control.index = this.index;
+    return this["control"];
 };
 
 UserInterface.defaults = aboutJS.utils.emptyObject("UserInterface defaults");
@@ -144,8 +148,9 @@ UserInterface.defaults.get = function get(defaultsPath, arg) {
     }
     return _value;
 };
-UserInterface.defaults.lineHeight = 30;
 
+UserInterface.defaults.lineHeight = 30;
+UserInterface.defaults.target = UserInterface.activeInstance;
 UserInterface.defaults.window = aboutJS.utils.emptyObject("Window defaults");
 UserInterface.defaults.window.width = 350;
 UserInterface.defaults.window.height = 150;
@@ -159,7 +164,13 @@ UserInterface.defaults.window.type = "palette";
 UserInterface.defaults.container = aboutJS.utils.emptyObject("Container defaults");
 UserInterface.defaults.container.width = 350;
 UserInterface.defaults.container.height = 150;
-UserInterface.defaults.container.name = function containerName(scope) { return "Editing " + scope.controlGroups.length + " Items:" };
+UserInterface.defaults.container.name = function containerName() { 
+    if(UserInterface.activeInstance != null){
+        return "Editing " + UserInterface.activeInstance.controlGroups.length + " Items:" 
+    }else{
+        return undefined
+    }
+};
 UserInterface.defaults.container.margins = 10;
 UserInterface.defaults.container.spacing = 10;
 UserInterface.defaults.container.alignChildren = ["left", "top"];
@@ -175,6 +186,11 @@ UserInterface.defaults.control = aboutJS.utils.emptyObject("Control defaults");
 UserInterface.defaults.control.width = 250;
 UserInterface.defaults.control.height = UserInterface.defaults.lineHeight;
 UserInterface.defaults.control.alignment = ["left", "fill"];
+UserInterface.defaults.control.calculateLines = function cheight(){
+    var _text = this.arguments[0];
+    var _lines = _text.lines().length;
+    return _lines*UserInterface.defaults.lineHeight;
+}
 
 UserInterface.saveData = [];
 
@@ -228,7 +244,7 @@ UserInterface.prototype.preflight = function (verbose) {
     var firstError = null;
     var errors = 0;
     var messages = {
-        header: "Index:\t\t\tMessage:\t\t\tTime:\t\t\tSince Call[ms]:\t\t\tTimestamp:\n\n",
+        header: "Index:    Message:    Time:    Since Call[ms]:    Timestamp:\n\n",
         start: "Preflight started: ",
         window: "Checking UserInterface window object: ",
         windowName: "WARNING: Window name is not set. Default will be used.",
@@ -240,6 +256,7 @@ UserInterface.prototype.preflight = function (verbose) {
         containerGo: "OK. (Not undefined and instance of Panel).",
         containerNoGo: "FAILED. (this.container is either undefined or not an instance of Panel)",
         controls: "Checking applied UIControls objects: ",
+        noControls: "FAILED: There are no controls queued! (controls.length == 0)",
         controlReferencesGo: "UIControl referenced ScriptUI elements: OK. (All controls are referenced.)",
         controlReferencesNoGo: "UIControl referenced ScriptUI elements: FAILED. (References are missing.)",
         controlGroups: "Checking ScriptUI control elements: ",
@@ -256,7 +273,7 @@ UserInterface.prototype.preflight = function (verbose) {
 
     function m(message, arg) {
         var _ts = Date.now();
-        var _msg = ["[" + log.length + "]", messages[message], (arg == undefined) ? "" : arg, _date(), _ts - tsStart, _ts].join("\t\t\t") + "\n";
+        var _msg = ["[" + log.length + "]", messages[message], (arg == undefined) ? "" : arg, _date(), _ts - tsStart, _ts].join("  ") + "\n";
         log.push(_msg);
         if (verbose) {
             $.writeln(_msg);
@@ -265,8 +282,9 @@ UserInterface.prototype.preflight = function (verbose) {
     }
 
     function e() {
-        firstError = messages.header + [log[log.length - 2], log[log.length - 1]].join(" ");
+        firstError = log.lastItem();
         errors += 1;
+        return "\n".pad("l", firstError, String.SHADE3) + firstError + "\n".pad("l", firstError, String.SHADE3) ;
     }
 
     m("header");
@@ -279,7 +297,7 @@ UserInterface.prototype.preflight = function (verbose) {
     } else {
         status.push(false)
         m("windowNoGo");
-        e();
+        return e();
     };
     m("container");
     if (this.container.text == "") {
@@ -294,16 +312,21 @@ UserInterface.prototype.preflight = function (verbose) {
     } else {
         status.push(false)
         m("containerNoGo");
-        e();
+        return e();
     };
     m("controls");
+    if(this.controls.length == 0){
+        status.push(false)
+        m("noControls");
+        return e();
+    }
     if (this.controls.map(function (e) { return e.reference }).nonEmpty().length == this.controls.length) {
         status.push(true)
         m("controlReferencesGo");
     } else {
         status.push(false)
         m("controlReferencesNoGo");
-        e();
+        return e();
     };
 
     var cgTest = this.controlGroups.map(function (e) {
@@ -314,7 +337,7 @@ UserInterface.prototype.preflight = function (verbose) {
         if (!labelInstance) {
             status.push(false);
             m("undefinedLabel", e.index);
-            e()
+            return e();
             okay = false;
         } else {
             status.push(true);
@@ -324,7 +347,7 @@ UserInterface.prototype.preflight = function (verbose) {
         if (labelText != "string") {
             status.push(false);
             m("undefinedLabel", e.index);
-            e();
+            return e();
             okay = false;
         } else {
             status.push(true);
@@ -334,7 +357,7 @@ UserInterface.prototype.preflight = function (verbose) {
         if (!controlInstance) {
             status.push(false);
             m("undefinedControl", e.index);
-            e()
+            return e();
             okay = false;
         } else {
             status.push(true);
@@ -344,7 +367,7 @@ UserInterface.prototype.preflight = function (verbose) {
         if (controlText != "string") {
             status.push(false);
             m("undefinedControlText", e.index);
-            e();
+            return e();
             okay = false;
         } else {
             status.push(true);
@@ -354,7 +377,7 @@ UserInterface.prototype.preflight = function (verbose) {
         if (controlOnChange != "function") {
             status.push(false);
             m("controlGroupOnChange", e.index);
-            e();
+            return e();
             okay = false;
         } else {
             status.push(true);
@@ -370,13 +393,13 @@ UserInterface.prototype.preflight = function (verbose) {
     } else {
         status.push(false);
         m("controlGroupsNoGo");
-        e();
+        return e();
     }
 
     if (typeof this.window.onClose == "undefined") {
         status.push(false);
         m("windowOnCloseUndefined");
-        e();
+        return e();
     } else {
         status.push(true);
     };
@@ -385,7 +408,7 @@ UserInterface.prototype.preflight = function (verbose) {
     var h = this.window.size[1];
     if (w < 200 || h < 50) {
         m("windowBadSize");
-        e();
+        return e();
     }
 };
 
@@ -449,6 +472,22 @@ UserInterface.prototype.setWindowName = function (name) {
     return (this.window.text == name || this.window.text == "aboutJS PageItem Editor");
 };
 
+function __type(lines){
+    switch(lines){
+        case 0: return "spacer"
+        case 1: return "singleline"
+        default: return "multiline"
+    }
+}
+
+function __lines(type){
+    switch(type){
+        case "spacer": return 0;
+        case "singleline": return 1;
+        default: return 3;
+    }
+}
+
 
 function UIControls(data) {
 
@@ -456,7 +495,7 @@ function UIControls(data) {
     __instance.setPrototypeOf(__instance, UIControls.prototype);
 
     switch (true) {
-        case data instanceof Object:
+        case typeof data == "object":
             Object.entries(data).forEach(function (e) {
                 if (typeof __instance[e[0]] !== "undefined" && e[0] != "toString") {
                     __instance[e[0]] = e[1];
@@ -468,7 +507,7 @@ function UIControls(data) {
 
             return __instance;
 
-        case data instanceof String && data.search(/\r/gm) > 0:
+        case (typeof data == "string" && data.search(/\r/gm) > 0):
             var _data = data.paragraphs().forEach(function (e) {
                 var row = e.remove("\'").remove("\"").toLowerCase().split("=");
                 var key = row[0];
@@ -482,7 +521,7 @@ function UIControls(data) {
 
             return __instance;
 
-        case data instanceof String && data.search(/\r/gm) == -1:
+        case (typeof data == "string"  && data.search(/\r/gm) == -1):
             try {
                 var _data = aboutJS.require("JSON").parse(data);
             } catch (e) {
@@ -491,25 +530,25 @@ function UIControls(data) {
             Object.assign(__instance, _data);
             return __instance;
 
-        case arguments.length == 3 && [typeof arguments[0], typeof arguments[1], typeof arguments[2]].join(" ") == "number string string":
+        case (arguments.length == 3 && [typeof arguments[0], typeof arguments[1], typeof arguments[2]].join(" ") == "number string string"):
             __instance.lines = arguments[0];
             __instance.label = arguments[1];
             __instance.contents = arguments[2];
-            __instance.type = (__instance.lines == 0) ? "spacer" : (__instance.lines == 1) ? "singleline" : "multiline";
+            __instance.type = __type(arguments[0])
             return __instance;
 
-        case arguments.length == 3 && [typeof arguments[0], typeof arguments[1], typeof arguments[2]].join(" ") == "string string string":
+        case (arguments.length == 3 && [typeof arguments[0], typeof arguments[1], typeof arguments[2]].join(" ") == "string string string"):
             __instance.type = arguments[0];
             __instance.label = arguments[1];
             __instance.contents = arguments[2];
-            __instance.lines = (__instance.type == "spacer") ? 0 : (__instance.type == "singleline") ? 1 : 3;
+            __instance.lines = __lines(arguments[0])
             return __instance;
 
-        case arguments.length == 1 && arguments[0] instanceof Number:
+        case (arguments.length == 1 && arguments[0] instanceof Number):
             __instance.lines = arguments[0];
             __instance.label = "";
             __instance.contents = "";
-            __instance.type = (__instance.lines == 0) ? "spacer" : (__instance.lines == 1) ? "singleline" : "multiline";
+            __instance.type = __type(arguments[0]);
             return __instance;
 
         default:
@@ -519,33 +558,34 @@ function UIControls(data) {
     }
 }
 
-UIControls.singleline = function singleline(label, content, dimensions, target) {
-    var g = UserInterface.constructors.group(target);
-    UserInterface.constructors.label(label, dimensions, g);
-    UserInterface.constructors.singleline(content, dimensions, g);
+UIControls.singleline = function singleline(width, height) {
+    var g = UserInterface.constructors.group(UserInterface.activeInstance);
+    UserInterface.constructors.label(this.label, width, height, g);
+    UserInterface.constructors.singleline(this.content, width, height, g);
     return g["control"];
 };
 
-UIControls.multiline = function multiline(label, content, dimensions, target) {
-    var g = UserInterface.constructors.group(target);
-    UserInterface.constructors.label(label, dimensions, g);
-    UserInterface.constructors.multiline(content, dimensions, g);
+UIControls.multiline = function multiline(width, height) {
+    var g = UserInterface.constructors.group(UserInterface.activeInstance);
+    UserInterface.constructors.label(this.label, width, height, g);
+    UserInterface.constructors.multiline(this.content, width, height, g);
     return g["control"];
 }
 
-UIControls.spacer = function spacer(label, content, dimensions, target) {
-    var g = UserInterface.constructors.group(target);
-    UserInterface.constructors.label(dimensions, g);
-    UserInterface.constructors.singleline(dimensions, g);
+UIControls.spacer = function spacer(width, height) {
+    var g = UserInterface.constructors.group(UserInterface.activeInstance);
+    UserInterface.constructors.label(this.label, width, 0, g);
+    UserInterface.constructors.singleline(this.content, width, 0, g);
     return g["control"];
 }
 
 UIControls.prototype = aboutJS.utils.emptyObject("[object UIControls]");
+UIControls.prototype.__superclass__ = UserInterface;
 UIControls.prototype.constructor = UIControls;
 UIControls.prototype.type = "";
-UIControls.prototype.lines = 1;
+UIControls.prototype.lines = NaN;
 UIControls.prototype.label = "";
-UIControls.prototype.contents = "";
+UIControls.prototype.content = "";
 UIControls.prototype.index = NaN;
 UIControls.prototype.reference = null;
 UIControls.prototype.output = "";
@@ -554,7 +594,11 @@ UIControls.prototype.isValid = false;
 
 UIControls.prototype.add = function add(target) {
     this.parent = target;
-    this.reference = UIControls[this.type](this.label, this.contents, this.dimensions, target);
+    switch(this.lines){
+        case 0: this.reference = UIControls.spacer.call(this); break;
+        case 1: this.reference = UIControls.singleline.call(this); break;
+        default: this.reference = UIControls.multiline.call(this, undefined, this.lines*UserInterface.defaults.lineHeight); break;
+    }
     this.isValid = true;
     return this.reference;
 };
