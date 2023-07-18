@@ -22,6 +22,10 @@ module.exports = function () {
     return undefined
   }
 
+  _g.destructure = function destructure() {
+    return Array.prototype.slice.apply(arguments)
+  }
+
   /////////////////////////////////////////////   ARRAY   //////////////////////////////////////////////////////
 
   _g.Array.prototype.map = function (callback, thisArg) {
@@ -259,37 +263,17 @@ module.exports = function () {
   _g.Object.EMPTY = function (name) {
     var _name = (name || "[object EmptyObject]");
     Object.prototype.setPrototypeOf.call(this, aboutJS.utils.emptyObject(_name));
-    this.__class__ = "Object"
   }
 
-  ///////////////////////////////////////////// PROTOTYPE /////////////////////////////////////////////////////
+  ///////////////////////////////////////////// Function /////////////////////////////////////////////////////
 
-  function Class() {
-    this.__class = String(arguments[0]).toSentenceCase();
-    var _cBody = 'return function %1(){};'
-    var _constructor = $.global[this.__class] = Function(_cBody.replace("%1", this.__class))();
-    _constructor.__type__ = this.constructor.__type__;
-    _constructor.__class = this.__class;
-    _constructor.prototype.__proto__ = this.constructor.prototype;
-    _constructor.prototype.constructor = $.global[this.__class];
-    _constructor.prototype.toString = function () {
-      return "[" + (_constructor.__type__).toLowerCase() + " " + _constructor.__class + "]";
-    };
-    return _constructor
-  };
-  Class.__type__ = "Class";
-  Class.prototype.__proto__ = null;
-  Class.prototype.constructor = Class;
-  Class.prototype.toString = function () {
-    return "[" + (this.constructor.__type__).toLowerCase() + " " + this.__class + "]";
-  }
-
-  //Instances of new class
-
-
-  Class.extends = function (superclass) {
-    var _constructor = $.global
-    var _prototype = this.prototype.constructor.call(null, this.__proto__);
+  _g.Function.prototype.bind = function bind() {
+    var boundThis = this;
+    var _arguments = destructure(arguments);
+    var _reference = _arguments.shift();
+    return function (_newArguments) {
+      boundThis.apply(_reference, [_arguments, destructure(_newArguments)]);
+    }
   }
 
   ///////////////////////////////////////////// math /////////////////////////////////////////////////////
