@@ -22,9 +22,6 @@ module.exports = function () {
     return undefined
   }
 
-  _g.destructure = function destructure(){
-    return Array.prototype.slice.apply(arguments);
-  }
   /////////////////////////////////////////////   ARRAY   //////////////////////////////////////////////////////
 
   _g.Array.prototype.map = function (callback, thisArg) {
@@ -262,10 +259,9 @@ module.exports = function () {
   _g.Object.EMPTY = function (name) {
     var _name = (name || "[object EmptyObject]");
     Object.prototype.setPrototypeOf.call(this, aboutJS.utils.emptyObject(_name));
-    this.__class__ = "Object"
   }
 
-  ///////////////////////////////////////////// PROTOTYPE /////////////////////////////////////////////////////
+  ///////////////////////////////////////////// Function /////////////////////////////////////////////////////
 
   _g.Function.prototype.bind = function(){
     var args = Array.prototype.slice.apply(arguments);
