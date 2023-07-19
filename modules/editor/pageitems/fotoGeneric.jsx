@@ -7,8 +7,8 @@ item.identifier = identify;
 item.contentGetter = getter;
 item.contentSetter = setter;
 
-//var standardPath = "/Volumes/lublin/_EUROCASH/EUROCASH%20FOTO/";
-var standardPath = "F:/###GAZETKI/__FOTO/";
+var standardPath = "/Volumes/lublin/_EUROCASH/EUROCASH%20FOTO/";
+//var standardPath = "F:/###GAZETKI/__FOTO/";
 
 
 function identify(item) {

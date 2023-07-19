@@ -30,15 +30,15 @@ function output(string) {
     var od = (string.charAt(0) == "/") ? true : false;
     var array = string.split(" ");
     if (array.length == 1) {
-        var netto = array[0].replace("/", "").replace(",", "\x03");
+        var netto = array[0].replace("/", "").replace(/\,|\./, "\x03");
         var brutto = netto
     } else {
-        var netto = array[0].replace("/", "").replace(",", "\x03");
+        var netto = array[0].replace("/", "").replace(/\,|\./, "\x03");
         if (_isUnit(array[1])) {
             var brutto = netto;
             napis += "/" + array[1];
         } else {
-            brutto = array[1].replace(",", "\x03");
+            brutto = array[1].replace(/\,|\./, "\x03");
             if (array.length == 3 && _isUnit(array[2])) {
                 napis += "/" + array[2]
             }
