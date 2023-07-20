@@ -1,4 +1,4 @@
-var item = aboutJS.utils.emptyObject("Cena Reklama");
+var item = aboutJS.utils.emptyObject("Cena Reklama(zagniezdzone)");
 item.label = "Cena(R)";
 item.control = "singleline"
 item.inputModifier = displayCena;
@@ -7,10 +7,11 @@ item.identifier = identify;
 
 
 function identify(item){
-    var a,b;
-    (item.constructor.name=="TextFrame")?a=true:a=false;
-    (item.appliedObjectStyle.name=="ECDCenowka_obj_ramkaCena" || item.appliedObjectStyle.name == "reklama ma\u0142a cen\u00F3wka cena")?b=true:b=false;
-    return a&&b;
+    if(
+        item instanceof TextFrame &&
+        item.name.toLowerCase().indexOf("ecdcenowka")!=-1 &&
+        item.contents.indexOf("\x03")!=-1
+    ){return true}else{return false}
 }
 
 function isUnit(string) {

@@ -1,11 +1,71 @@
 function EditorStrategy(){
+    _EditorStrategyTypedef.call(this);
+}
+
+function _EditorStrategyTypedef(){
+    aboutJS.utils.emptyObject.call(this, "[object EditorStrategy]")
+    this.__proto__ = null;
     this.name = "";
-    this.uiControls = aboutJS.utils.emptyObject(this.uiControls.controls)
-    this.uiControls.label = "";
-    this.uiControls.controls = "";
-    this.uiControls.lines = 0;
-    this.uiControls.resourceString = "";
+    this.isValid = false;
+    this.ui = aboutJS.utils.emptyObject("EditorStrategy UI Component")
+    this.ui.label = "";
+    this.ui.controls = "";
+    this.ui.lines = 0;
+    this.ui.resourceString = "";
+    this.ui.helpString = "";
+    this.identify = null;
+    this.getContent = null;
+    this.setContent = null;
+    this.references = aboutJS.utils.emptyObject("EditorStrategy References");
+    this.references.pageitem = null;
+    this.references.uicontrols = null;
+    this.references.strategyfile = null;
+};
+
+function _isUIControlsInstance(object){
+    
+}
+function _isPageItemInstance(object){
+
+}
+function _isFileInstance(object){
+    
+}
+
+
+function _EditorStrategyModuleConstructor(file){
+    var __filestring = aboutJS.utils.readFile(file);
+    var wrapper = Function("class, strategy", __filestring);
+    var __instance = new EditorStrategy;
+    wrapper(EditorStrategy, __instance);
+    __instance.isValid = true;
+    return __instance;
+};
+
+function _EditorStrategySetReference(object){
+    if((typeof object != "undefined" || typeof object == "object" && object != null)){
+        switch(true){
+            case object instanceof UIControls:
+                this.references.uicontrols = object;
+                return;
+            case object 
+        }
+
+    }
+}
 
 
 
+EditorStrategy.prototype.__proto__=null;
+
+EditorStrategy.prototype.valueOf = function(){
+    if(this.name == ""){
+        return "[object EditorStrategy]"
+    }else{
+        return "EditorStrategy: " + this.name;
+    }
+};
+
+EditorStrategy.prototype.toString = function(){
+    return this.valueOf();
 }
