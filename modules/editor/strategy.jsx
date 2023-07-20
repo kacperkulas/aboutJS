@@ -25,11 +25,18 @@ function _EditorStrategyTypedef(){
 function _isUIControlsInstance(object){
     
 }
-function _isPageItemInstance(object){
 
+function _isPageItemInstance(object){
+    if(typeof object.isValid != "undefined" && object.isValid == true){
+       return "Group TextFrame Rectangle Text Document".includes(object.constructor.name);
+    }
+    return false
 }
-function _isFileInstance(object){
-    
+
+function _isModuleInstance(object){
+    if(typeof object == "string" && File(string).exists){
+        return true
+    }
 }
 
 
@@ -42,17 +49,17 @@ function _EditorStrategyModuleConstructor(file){
     return __instance;
 };
 
-function _EditorStrategySetReference(object){
-    if((typeof object != "undefined" || typeof object == "object" && object != null)){
-        switch(true){
-            case object instanceof UIControls:
-                this.references.uicontrols = object;
-                return;
-            case object 
-        }
+// function _EditorStrategySetReference(object){
+//     if((typeof object != "undefined" || typeof object == "object" && object != null)){
+//         switch(true){
+//             case object instanceof UIControls:
+//                 this.references.uicontrols = object;
+//                 return;
+//             case object 
+//         }
 
-    }
-}
+//     }
+// }
 
 
 
