@@ -19,17 +19,17 @@ function __lines(type) {
 function UIControls() {
 
     
-    //this.constructor = UIControls;
+    //creation properties
     this.type = "";
     this.lines = NaN;
     this.label = "";
     this.content = "";
+    this.isValid = false;
+    
     this.index = NaN;
     this.reference = null;
     this.output = "";
     this.parent = null;
-    this.isValid = false;
-
 }
 
 
@@ -135,9 +135,26 @@ UIControls.prototype.stringify = function (minified) {
     }
 }
 
-// UIControls.prototype.parse = function (string) {
-//     var object = aboutJS.require("JSON").parse(string);
-//     var instance = object.setPrototypeOf(object, this.constructor.prototype);
-//     return Object.assign(this, instance);
-// };
+var _tcs1 = 'multiline {lines: 3, label: "labelString", contents: "contentsString"}'
+var _tcs2 = 'singleline {lines: 3, label: "labelString"}'
+function _parseFromResourceString(resource){
+    var arrayString = resource.split(" ", 1);
+    var _type = arrayString.shift();
+    var _propvalues = arrayString.match(/(?!\ |\{|, )\S+(?=,|})/gmi);
+    var _propkeys = arrayString.match(/(?!\,\ |\{|, )\S+(?=\:)/gmi);
+    var parsed = new Object.EMPTY("[object UIControls]");
+    parsed.type = _type;
+    _propkeys.forEach(function(e,i){
+        parsed[e] = _propvalues[i];
+        return
+    });
+    Object.assign(this, parsed);    
+}
 
+UIControls.prototype.parse = function (string) {
+   var object = aboutJS.require("JSON").parse(string);
+   var instance = object.setPrototypeOf(object, this.constructor.prototype);
+   return Object.assign(this, instance);
+};
+
+$.bp();

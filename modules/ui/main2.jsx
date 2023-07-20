@@ -227,7 +227,7 @@ function _isJSONParseableString(string){
 
 function _isScriptUIResourceString(){
 
-}; String.
+};
 
 function _stringResourceGetType(string){
     var _type, _string
