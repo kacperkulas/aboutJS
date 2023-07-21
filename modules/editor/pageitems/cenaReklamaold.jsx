@@ -4,14 +4,19 @@ item.control = "singleline"
 item.inputModifier = displayCena;
 item.outputModifier = formatCena;
 item.identifier = identify;
+item.contentSetter = setter;
 
 
 function identify(item){
     if(
         item instanceof TextFrame &&
         item.name.toLowerCase().indexOf("cena")!=-1 &&
-        item.contents.indexOf("\r")!=-1
-    ){return true}else{return false}
+        item.contents.charAt(0) != "\x03"
+    ){
+        return true
+    }else{
+        return false
+    }
 }
 
 function isUnit(string) {
@@ -33,7 +38,20 @@ function isCenaOd(string){
    return false;
 };
 
+function setter(item, content){
+    var odFlag = content[0];
+    var bruttoNapis = (Boolean(content[3])==false) ? "BRUTTO" : "BRUTTO/"+content[3].toUpperCase();
+    item.contents = item.contents.replace("od ", "");
+    item.paragraphs[1].contents = content[2].replace(".", ",")+ " " + bruttoNapis;
+    item.paragraphs[0].contents = content[1].replace(".", ",")+"\r";
+    if(odFlag){
+        item.insertionPoints.firstItem().pointSize = 14;
+        item.insertionPoints.firstItem().contents = "od ";
+    }
 
+    item.textFramePreferences.autoSizingReferencePoint = AutoSizingReferenceEnum.BOTTOM_LEFT_POINT;
+    item.textFramePreferences.autoSizingType = AutoSizingTypeEnum.WIDTH_ONLY;
+}
 
 function getTextValues(pageitem) {
     var data = pageitem.textFrames.everyItem().getElements();
@@ -75,14 +93,14 @@ function formatCena(string) {
         }        
     };
 
-    var result = [od, "\x03", netto, "\n", brutto, " brutto", unit].join("")
+    var result = [Boolean(od), netto, brutto, unit];
 
 
     return result
 };
 
 function displayCena(string) {
-    var _string = string.replace("\n", " ").replace(/ brutto\/| brutto/gmi, "").replace("od \x03", "/").replace("\x03", "");
+    var _string = string.replace("\r", " ").replace(/ brutto\/| brutto/gmi, "").replace("od ", "/").replace("\x03", "");
     return _string;
 };
 

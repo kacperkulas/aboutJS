@@ -7,14 +7,29 @@ item.identifier = identify;
 item.library = "aboutJS_eurocash_pageItems.indl";
 item.asset = "ECDCenowka";
 item.place = "";
+item.contentSetter = set;
+
+function set(item, content){
+    var nline = Array.prototype.lastItem.call(item.paragraphs[0].contents);
+    content.lines().forEach(function(e,i){
+        var curr = item.paragraphs[i].contents;
+        var repl = curr.substring(curr.length-1);
+        item.paragraphs[i].contents = item.paragraphs[i].contents.replace(repl, e)
+    });
+}
 
 function identify(item){
     var a,b,c,d;
-    (item.appliedObjectStyle.name=="ECDCenowka_obj_ramkaOpis")?a=true:a=false;
-    (item.constructor.name=="TextFrame")?b=true:b=false;
-    (item.paragraphs.length<4)?c=true:c=false;
-    (item.nonprinting == false)?d=true:d=false
-    return a&&b&&c&&d;
+    if(
+    typeof item.contents != undefined &&
+    item.contents != null &&
+    item.constructor.name=="TextFrame"&&
+    item.paragraphs.length<=4&&
+    item.nonprinting == false){
+        return true
+    }else{
+        return false
+    }
 }
 
 function placeOpis(contents){
