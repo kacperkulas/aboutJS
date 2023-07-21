@@ -13,13 +13,9 @@ function _EditorStrategyTypedef(){
     this.ui.lines = 0;
     this.ui.resourceString = "";
     this.ui.helpString = "";
-    this.identify = null;
+    this.identifyConditions = [];
     this.getContent = null;
     this.setContent = null;
-    this.references = aboutJS.utils.emptyObject("EditorStrategy References");
-    this.references.pageitem = null;
-    this.references.uicontrols = null;
-    this.references.strategyfile = null;
 };
 
 function _isUIControlsInstance(object){
@@ -36,30 +32,47 @@ function _isPageItemInstance(object){
 function _isModuleInstance(object){
     if(typeof object == "string" && File(string).exists){
         return true
+    }else if(object instanceof File && File(string).exists){
+        return true
+    }else{
+        return false
     }
 }
 
+function _isModuleFile(object){
+    if(_isModuleInstance(object)==true && object instanceof File){
+        return true
+    }else{
+        return false
+    }
+};
+
+function _isModulePath(object){
+    if(_isModuleInstance(object)==true && object instanceof String){
+        return true
+    }else{
+        return false
+    }
+};
+
 
 function _EditorStrategyModuleConstructor(file){
-    var __filestring = aboutJS.utils.readFile(file);
+    if(_isModuleInstance(file)==false){
+        throw new ReferenceError("file is not a valid EditorStrategy module!");
+    }
+
+    if(file instanceof File){
+        var __filestring = aboutJS.utils.readFile(file.fullName);
+    }else{
+        var __filestring = aboutJS.utils.readFile(file);
+    }
+
     var wrapper = Function("class, strategy", __filestring);
     var __instance = new EditorStrategy;
     wrapper(EditorStrategy, __instance);
     __instance.isValid = true;
     return __instance;
 };
-
-// function _EditorStrategySetReference(object){
-//     if((typeof object != "undefined" || typeof object == "object" && object != null)){
-//         switch(true){
-//             case object instanceof UIControls:
-//                 this.references.uicontrols = object;
-//                 return;
-//             case object 
-//         }
-
-//     }
-// }
 
 
 
@@ -75,4 +88,22 @@ EditorStrategy.prototype.valueOf = function(){
 
 EditorStrategy.prototype.toString = function(){
     return this.valueOf();
+};
+
+EditorStrategy.prototype.canProcess = function(pageitem){
+    var results = [];
+    this.identifyConditions.forEach(function(e,i){
+        var teststring = "return " + String(e[0]) + "==" + String(e[1]) + ";"
+        var test = Function("pageitem", teststring);
+        var result = test(pageitem);
+        results.push(result)
+    })
+
+    if(results.unique().length == 1 && results.unique()[0] == true){
+        return true
+    }else{
+        return false
+    }
+
+
 }
