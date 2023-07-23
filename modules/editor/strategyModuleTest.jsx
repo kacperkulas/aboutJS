@@ -1,6 +1,19 @@
 strategy.name = "Test Strategy";
-strategy.uiControls.lines = 3;
-strategy.uiControls.label = "TestLabel";
-strategy.identify = function(){
-    if(this.name = "testobject"){return true}else{return false};
+strategy.ui.controls = "multiline";
+strategy.ui.lines = 3;
+strategy.ui.label = "testLabel";
+strategy.ui.help = "test control element help string";
+
+strategy.conditions[0] = 'pageitem.name == "test";';
+strategy.conditions[1] = 'pageitem instanceof TextFrame;';
+
+strategy.contentGetter = function(){
+    return this.contents.toUnicode();
 };
+
+strategy.contentSetter = function(content){
+    this.contents = content;
+    return
+};
+
+

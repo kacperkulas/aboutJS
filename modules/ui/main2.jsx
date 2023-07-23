@@ -240,6 +240,38 @@ function _addParseDataString(stringData){
 
 }
 
+function toPunctuation(input) {
+    var replacements = [
+        ["\n", "\u00AC\n"],
+        ["\r", "\u00B6\n"],
+        ["\x03", "\u29F5"],
+        [" ", "\u00B7"],
+        ["\u00A0", "\u2227"]
+    ]
+    var displayedString = new String(input)
+    replacements.forEach(function (e) {
+        displayedString = displayedString.replace(RegExp(e[0], "gm"), e[1]);
+    });
+    displayedString += "\uFE5F"
+    return displayedString;
+}
+
+function fromPunctuation(input) {
+    var replacements = [
+        ["\n", "\u00AC"],
+        ["\r", "\u00B6"],
+        ["\x03", "\u29F5"],
+        [" ", "\u00B7"],
+        ["\u00A0", "\u2227"]
+    ]
+    var displayedString = new String(input)
+    replacements.forEach(function (e) {
+        displayedString = displayedString.replace(RegExp(e[1], "gm"), e[0]);
+    });
+    displayedString.replace("\uFE5F", "");
+    return displayedString;
+}
+
 UserInterface.prototype.add = function(){
     var _type, _properties;
     switch(arguments.length){

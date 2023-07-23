@@ -3,8 +3,8 @@ function EditorStrategy(){
 }
 
 function _EditorStrategyTypedef(){
-    aboutJS.utils.emptyObject.call(this, "[object EditorStrategy]")
-    this.__proto__ = null;
+    //aboutJS.utils.emptyObject.call(this, "[object EditorStrategy]")
+    // this.__proto__ = null;
     this.name = "";
     this.isValid = false;
     this.ui = aboutJS.utils.emptyObject("EditorStrategy UI Component")
@@ -13,7 +13,7 @@ function _EditorStrategyTypedef(){
     this.ui.lines = 0;
     this.ui.resourceString = "";
     this.ui.helpString = "";
-    this.identifyConditions = [];
+    this.conditions = [];
     this.getContent = null;
     this.setContent = null;
 };
@@ -30,9 +30,9 @@ function _isPageItemInstance(object){
 }
 
 function _isModuleInstance(object){
-    if(typeof object == "string" && File(string).exists){
+    if(typeof object == "string" && File(object).exists){
         return true
-    }else if(object instanceof File && File(string).exists){
+    }else if(object instanceof File && File(object).exists){
         return true
     }else{
         return false
@@ -48,7 +48,7 @@ function _isModuleFile(object){
 };
 
 function _isModulePath(object){
-    if(_isModuleInstance(object)==true && object instanceof String){
+    if(_isModuleInstance(object)==true && typeof object == "string"){
         return true
     }else{
         return false
@@ -56,20 +56,22 @@ function _isModulePath(object){
 };
 
 
+
+
 function _EditorStrategyModuleConstructor(file){
     if(_isModuleInstance(file)==false){
         throw new ReferenceError("file is not a valid EditorStrategy module!");
     }
-
-    if(file instanceof File){
-        var __filestring = aboutJS.utils.readFile(file.fullName);
+    var __filestring;
+    if(_isModuleFile(file)==true){
+        __filestring = aboutJS.utils.readFile(file.fullName);
     }else{
-        var __filestring = aboutJS.utils.readFile(file);
+        __filestring = aboutJS.utils.readFile(file);
     }
 
-    var wrapper = Function("class, strategy", __filestring);
     var __instance = new EditorStrategy;
-    wrapper(EditorStrategy, __instance);
+    var wrapper = Function("strategy", __filestring);
+    wrapper(__instance, __filestring);
     __instance.isValid = true;
     return __instance;
 };
@@ -92,8 +94,8 @@ EditorStrategy.prototype.toString = function(){
 
 EditorStrategy.prototype.canProcess = function(pageitem){
     var results = [];
-    this.identifyConditions.forEach(function(e,i){
-        var teststring = "return " + String(e[0]) + "==" + String(e[1]) + ";"
+    this.conditions.forEach(function(e,i){
+        var teststring = "return " + e;
         var test = Function("pageitem", teststring);
         var result = test(pageitem);
         results.push(result)
@@ -104,6 +106,19 @@ EditorStrategy.prototype.canProcess = function(pageitem){
     }else{
         return false
     }
+};
 
-
+EditorStrategy.prototype.getUIString = function(){
+    if(this.canProcess(arguments[0]) == false){return null};
+    var __uistring = '%type {lines:%lines, label:"%label", contents:"%contents", help:"%help"}'
+    var __replacements = new Object.EMPTY();
+    __replacements["%type"] = this.ui.controls;
+    __replacements["%lines"] = this.ui.lines;
+    __replacements["%contents"] = this.contentGetter.call(arguments[0]);
+    __replacements["%label"] = this.ui.label;
+    __replacements["%help"] = this.ui.help.toUnicode();
+    Object.entries(__replacements).forEach(function(e){
+        __uistring = __uistring.replace(RegExp(e[0], "m"), e[1]);
+    });
+    return __uistring;
 }
