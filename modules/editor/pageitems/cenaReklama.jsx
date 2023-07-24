@@ -9,9 +9,14 @@ item.identifier = identify;
 function identify(item){
     if(
         item instanceof TextFrame &&
-        item.name.toLowerCase().indexOf("ecdcenowka")!=-1 &&
-        item.contents.indexOf("\x03")!=-1
-    ){return true}else{return false}
+        item.lines[1].pointSize == 6.5 &&
+        item.lines.firstItem().contents.indexOf("\x03") != -1 &&
+        item.allPageItems.length == 0
+    ){
+        return true
+    }else{
+        return false
+    }
 }
 
 function isUnit(string) {

@@ -10,22 +10,22 @@ item.place = "";
 item.contentSetter = set;
 
 function set(item, content){
-    var nline = Array.prototype.lastItem.call(item.paragraphs[0].contents);
+    var nline = Array.prototype.lastItem.call(item.lines[0].contents);
     content.lines().forEach(function(e,i){
-        var curr = item.paragraphs[i].contents;
+        var curr = item.lines[i].contents;
         var repl = curr.substring(curr.length-1);
-        item.paragraphs[i].contents = item.paragraphs[i].contents.replace(repl, e)
+        item.lines[i].contents = item.lines[i].contents.replace(repl, e)
     });
 }
 
 function identify(item){
-    var a,b,c,d;
+   
     if(
-    typeof item.contents != undefined &&
-    item.contents != null &&
-    item.constructor.name=="TextFrame"&&
-    item.paragraphs.length<=4&&
-    item.nonprinting == false){
+    (item.name.loLowerCase().indexOf("opis") != -1) &&
+    (typeof item.contents == "string") &&
+    (item instanceof TextFrame) //&&
+    // (item.lines.length <= 4)
+    ){
         return true
     }else{
         return false

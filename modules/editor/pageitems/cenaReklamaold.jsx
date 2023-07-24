@@ -10,8 +10,9 @@ item.contentSetter = setter;
 function identify(item){
     if(
         item instanceof TextFrame &&
-        item.name.toLowerCase().indexOf("cena")!=-1 &&
-        item.contents.charAt(0) != "\x03"
+        item.lines[1].pointSize == 6.5 &&
+        item.lines.firstItem().contents.indexOf("\x03") == -1 &&
+        item.allPageItems.length == 0
     ){
         return true
     }else{
@@ -100,8 +101,10 @@ function formatCena(string) {
 };
 
 function displayCena(string) {
-    var _string = string.replace("\r", " ").replace(/ brutto\/| brutto/gmi, "").replace("od ", "/").replace("\x03", "");
+    var _string = string.replace("\r", " ").replace(/ brutto\/| brutto/mi, "").replace("od ", "/").replace("\x03", "");
     return _string;
 };
 
 module.exports = item;
+
+TextFrame.prototype.pag
