@@ -18,20 +18,30 @@ strategy.contentGetter = function (pageitem) {
 strategy.contentSetter = function (pageitem, content) {
     var lines = content.lines();
     var newLines = _newLines(pageitem);
-    var inserted;
-    var pitemLines = pageitem.lines.everyItem().contents;
-    pitemLines.forEach(function (e, i) {
-        e.contents = lines[i];
-        inserted = i;
-    });
-    if (inserted < lines.length) {
-        var rest = lines.slice(inserted + 1);
-
+    if(newLines == null){
+        newLines = ["\n"];
     }
+    var styles = _getStyles(pageitem);
+    var newContent = lines.map(function(e,i){
+        var newlinechar = (i >= newLines.length) ? newLines.lastItem() : newLines[i];
+        return e + newlinechar;
+    });
+    pageitem.contents = newContent.join("");
+    pageitem.recompose();
+    pageitem.lines.everyItem().getElements().forEach(function(e,i){
+        if(styles[i].name != "[None]"){
+            var linestyle = (i >= styles.length) ? styles.lastItem() : styles[i];
+            e.applyCharacterStyle(linestyle)
+            return
+        }else{
+            return
+        }
+    })
+    return true
 };
 
 function _newLines(pageitem) {
-    return pageitem.contents.match(/\r|\n/gm).join(" ").toUnicode().split(" ");
+    return pageitem.contents.match(/\r|\n/gm);
 };
 
 function _getStyles(pageitem){

@@ -37,6 +37,7 @@ function _isModulePath(object) {
     }
 };
 
+
 function EditorStrategy() {
     _EditorStrategyTypedef.call(this);
     _EditorStrategyModuleLoader.call(this, arguments[0]);
@@ -54,6 +55,7 @@ function _EditorStrategyTypedef() {
     this.ui.resourceString = "";
     this.ui.helpString = "";
     this.conditions = [];
+    this.components = [];
 };
 
 
@@ -114,13 +116,28 @@ EditorStrategy.prototype.getUIString = function () {
     var __replacements = new Object.EMPTY();
     __replacements["%type"] = this.ui.controls;
     __replacements["%lines"] = this.ui.lines;
-    __replacements["%contents"] = this.contentGetter.call(arguments[0]);
+    __replacements["%contents"] = this.contentGetter(arguments[0]);
     __replacements["%label"] = this.ui.label;
     __replacements["%help"] = this.ui.help.toUnicode();
     Object.entries(__replacements).forEach(function (e) {
         __uistring = __uistring.replace(RegExp(e[0], "m"), e[1]);
     });
     return __uistring;
+}
+
+EditorStrategy.prototype.getComponents = function(pageitem){
+
+    if(this.components.length == 0){
+        return null
+    };
+    var composedOf = this.components.map(function(e,i){
+        var wrapperstring = "return " + e;
+        var wrapper = Function("pageitem", wrapperstring);
+        var component = wrapper(pageitem);
+        return component;
+    });
+
+    return composedOf;
 }
 
 module.exports = EditorStrategy;
