@@ -82,12 +82,12 @@ strategy.contentGetter = function (pageitem) {
         od = "";
     }
     cena = pageitem.contents.match(/\d+\,\d+/gm).join(" ").replace(".", ",");
-    jednostka = pageitem.contents.match(/\w+$/gi)[0];
-    if (jednostka.toLowerCase() == "brutto") {
+    jednostka = " " + pageitem.contents.match(/\w+$/gi)[0];
+    if (jednostka.toLowerCase() == " brutto") {
         jednostka = "";
     };
 
-    return od + cena + " " + jednostka;
+    return od + cena + jednostka;
 };
 
 strategy.contentSetter = function (pageitem, content) {
