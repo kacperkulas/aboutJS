@@ -33,10 +33,10 @@ function set(pageitem, content) {
         var newlinechar = (i >= newLines.length) ? newLines.lastItem() : newLines[i];
         return e + newlinechar;
     });
-    pageitem.contents = newContent.replace(/\n$|\r$/,"").join("");
+    pageitem.contents = newContent.join("").replace(/\uFEFF/gm, "").replace(/\n$/, "");
     pageitem.recompose();
     pageitem.lines.everyItem().getElements().forEach(function(e,i){
-        if(styles[i].name != "[None]"){
+        if(styles[i].name != "[None]" && e.contents!=""){
             var linestyle = (i >= styles.length) ? styles.lastItem() : styles[i];
             e.applyCharacterStyle(linestyle)
             return
