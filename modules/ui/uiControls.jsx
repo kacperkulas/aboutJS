@@ -17,15 +17,13 @@ function __lines(type) {
 
 
 function UIControls() {
-
-    
     //creation properties
     this.type = "";
     this.lines = NaN;
     this.label = "";
-    this.content = "";
+    this.contents = "";
     this.isValid = false;
-    
+    //ui assignment properties
     this.index = NaN;
     this.reference = null;
     this.output = "";
@@ -36,21 +34,21 @@ function UIControls() {
 UIControls.singleline = function singleline(width, height) {
     var g = UserInterface.constructors.group(UserInterface.activeInstance);
     UserInterface.constructors.label(this.label, width, height, g);
-    UserInterface.constructors.singleline(this.content, width, height, g);
+    UserInterface.constructors.singleline(this.contents, width, height, g);
     return g["control"];
 };
 
 UIControls.multiline = function multiline(width, height) {
     var g = UserInterface.constructors.group(UserInterface.activeInstance);
     UserInterface.constructors.label(this.label, width, height, g);
-    UserInterface.constructors.multiline(this.content, width, height, g);
+    UserInterface.constructors.multiline(this.contents, width, height, g);
     return g["control"];
 }
 
 UIControls.spacer = function spacer(width, height) {
     var g = UserInterface.constructors.group(UserInterface.activeInstance);
     UserInterface.constructors.label(this.label, width, 0, g);
-    UserInterface.constructors.singleline(this.content, width, 0, g);
+    UserInterface.constructors.singleline(this.contents, width, 0, g);
     return g["control"];
 }
 
@@ -79,7 +77,7 @@ UIControls.spacer = function spacer(width, height) {
 // };
 UIControls.prototype.__proto__ = null;
 UIControls.prototype.toString = function(){
-    return "[" + (typeof this)+ " " + this.constructor.name + "]";
+    return "[object UIControls]";
 }
 
 UIControls.prototype.nextControl = function () {
@@ -115,18 +113,11 @@ UIControls.prototype.previousControl = function () {
 };
 
 UIControls.prototype.stringify = function (minified) {
-    var string = '{\
-            \"type\" : \"'+ this.type + '\",\
-            \"label\" : \"'+ this.label + '\",\
-            \"contents\" : \"'+ this.contents + '\",\
-            \"lines\" : '+ this.lines + ',\
-            \"index\" : '+ (this.index || "null") + ',\
-            \"output\" : \"'+ this.output + '\",\
-            \"dimensions\" : {\
-                \"height\" : '+ this.dimensions.height + ',\
-                \"width\" : '+ this.dimensions.width + '\
-            }\
-        }';
+    var string = '{\n\"type\" : \"'+ this.type + '\",\
+\"label\" : \"'+ this.label + '\",\
+\"contents\" : \"'+ this.contents + '\",\
+\"lines\" : '+ this.lines + '\
+}';
 
     if (minified == true) {
         return string.remove("\n").remove("\t").replace(/\ \:\ /gm, ":").replace(/\ +/gm, "");
@@ -135,7 +126,7 @@ UIControls.prototype.stringify = function (minified) {
     }
 }
 
-var _tcs1 = 'multiline {lines: 3, label: "labelString", contents: "contentsString"}'
+var _tcs1 = 'multiline {lines: 3, label: "labelString", contents: "contentsString", help:"aaa bbb ccc\nlolololo\n}'
 var _tcs2 = 'singleline {lines: 3, label: "labelString"}'
 function _parseFromResourceString(resource){
     var arrayString = resource.split(" ", 1);
@@ -151,10 +142,32 @@ function _parseFromResourceString(resource){
     Object.assign(this, parsed);    
 }
 
-UIControls.prototype.parse = function (string) {
-   var object = aboutJS.require("JSON").parse(string);
-   var instance = object.setPrototypeOf(object, this.constructor.prototype);
-   return Object.assign(this, instance);
+UIControls.parseJSON = function (jsonString) {
+   var object = aboutJS.require("JSON").parse(jsonString, aboutJS.utils.reviver);
+   var __instance = new UIControls();
+   object.toString = __instance.toString;
+   Object.assign(__instance, object);
+   return __instance;
 };
 
-$.bp();
+UIControls.parseResourceString = function(resourceString){
+    var __type = resourceString.split(" ",1).shift();
+    var values = resourceString.remove(_type, " {lines: ", " {lines:", "label", "contents", "help", "}").replace(/^\ |^\:/, "").split(", :");
+    var __lines = Number(values[0].replace(/^\ /, ""));
+    var __label = values[1].replace(/^\ /, "");
+    var __contents = values[2].replace(/^\ /, "");
+    var __help = values[3].replace(/^\ /, "");
+
+    var __instance = new UIControls();
+
+    __instance.type = __type;
+    __instance.lines = __lines;
+    __instance.label = __label.remove("\"");
+    __instance.contents = __contents.remove("\"");
+    __instance.elementConstructor = UIControls[__type];
+    //__instance.help = __help;
+
+    return __instance;
+}
+
+module.exports = UIControls;
