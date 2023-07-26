@@ -9,27 +9,51 @@ item.asset = "ECDCenowka";
 item.place = "";
 item.contentSetter = set;
 
-function set(item, content){
-    var nline = Array.prototype.lastItem.call(item.lines[0].contents);
-    content.lines().forEach(function(e,i){
-        var curr = item.lines[i].contents;
-        var repl = curr.substring(curr.length-1);
-        item.lines[i].contents = item.lines[i].contents.replace(repl, e)
-    });
-}
-
 function identify(item){
    
     if(
-    (item.name.loLowerCase().indexOf("opis") != -1) &&
-    (typeof item.contents == "string") &&
-    (item instanceof TextFrame) //&&
-    // (item.lines.length <= 4)
+        item instanceof TextFrame &&
+        item.insertionPoints.firstItem().pointSize == 7 &&
+        item.lines.count() >= 2
     ){
         return true
     }else{
         return false
     }
+}
+
+function set(pageitem, content) {
+    var lines = content.lines();
+    var newLines = _newLines(pageitem);
+    if(newLines == null){
+        newLines = ["\n"];
+    }
+    var styles = _getStyles(pageitem);
+    var newContent = lines.map(function(e,i){
+        var newlinechar = (i >= newLines.length) ? newLines.lastItem() : newLines[i];
+        return e + newlinechar;
+    });
+    pageitem.contents = newContent.join("");
+    pageitem.recompose();
+    pageitem.lines.everyItem().getElements().forEach(function(e,i){
+        if(styles[i].name != "[None]"){
+            var linestyle = (i >= styles.length) ? styles.lastItem() : styles[i];
+            e.applyCharacterStyle(linestyle)
+            return
+        }else{
+            return
+        }
+    })
+    return true
+};
+
+function _newLines(pageitem) {
+    return pageitem.contents.match(/\r|\n/gm);
+};
+
+function _getStyles(pageitem){
+    var styles = pageitem.lines.everyItem().appliedCharacterStyle;
+    return styles;
 }
 
 function placeOpis(contents){
