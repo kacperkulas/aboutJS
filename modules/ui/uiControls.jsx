@@ -33,15 +33,15 @@ function UIControls() {
 
 UIControls.singleline = function singleline(width, height) {
     var g = UserInterface.constructors.group(UserInterface.activeInstance);
-    UserInterface.constructors.label(this.label, width, height, g);
-    UserInterface.constructors.singleline(this.contents, width, height, g);
+    UserInterface.constructors.label.call(g, this.label);
+    UserInterface.constructors.singleline.call(g, [this.contents, width, height]);
     return g["control"];
 };
 
 UIControls.multiline = function multiline(width, height) {
     var g = UserInterface.constructors.group(UserInterface.activeInstance);
-    UserInterface.constructors.label(this.label, width, height, g);
-    UserInterface.constructors.multiline(this.contents, width, height, g);
+    UserInterface.constructors.label.call(g, this.label);
+    UserInterface.constructors.multiline.call(g, [this.contents, width, height]);
     return g["control"];
 }
 
@@ -52,29 +52,6 @@ UIControls.spacer = function spacer(width, height) {
     return g["control"];
 }
 
-// UIControls.prototype = aboutJS.utils.emptyObject("[object UIControls]");
-// UIControls.prototype.__superclass__ = UserInterface;
-// UIControls.prototype.constructor = UIControls;
-// UIControls.prototype.type = "";
-// UIControls.prototype.lines = NaN;
-// UIControls.prototype.label = "";
-// UIControls.prototype.content = "";
-// UIControls.prototype.index = NaN;
-// UIControls.prototype.reference = null;
-// UIControls.prototype.output = "";
-// UIControls.prototype.parent = null;
-// UIControls.prototype.isValid = false;
-
-// UIControls.prototype.add = function add(target) {
-//     this.parent = target;
-//     switch (this.lines) {
-//         case 0: this.reference = UIControls.spacer.call(this); break;
-//         case 1: this.reference = UIControls.singleline.call(this); break;
-//         default: this.reference = UIControls.multiline.call(this, undefined, this.lines * UserInterface.defaults.lineHeight); break;
-//     }
-//     this.isValid = true;
-//     return this.reference;
-// };
 UIControls.prototype.__proto__ = null;
 UIControls.prototype.toString = function(){
     return "[object UIControls]";
@@ -156,7 +133,9 @@ UIControls.parseResourceString = function(resourceString){
     var __lines = Number(values[0].replace(/^\ /, ""));
     var __label = values[1].replace(/^\ /, "");
     var __contents = values[2].replace(/^\ /, "");
-    var __help = values[3].replace(/^\ /, "");
+    if(values.length > 3){
+        var __help = values[3].replace(/^\ /, "");
+    }
 
     var __instance = new UIControls();
 

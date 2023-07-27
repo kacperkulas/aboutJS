@@ -1,3 +1,4 @@
+var UIControls = aboutJS.require("ui/uiControls.jsx");
 
 var _date = function () {
     var D, Y, M, d, h, m, s, ms;
@@ -16,13 +17,13 @@ var _date = function () {
 
 
 function _group(target) {
-    var controlsGroup = target.container.add("group", undefined, { name: "controlsGroup_" + target.controlGroups.length });
+    var controlsGroup = target.container.add("group", undefined, { name: "controlsGroup_" + target.suigroups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
 
-    controlsGroup.index = target.controlGroups.push(controlsGroup) - 1;
+    controlsGroup.index = target.suigroups.push(controlsGroup) - 1;
     return target.container['controlsGroup_' + controlsGroup.index];
 };
 
@@ -58,8 +59,11 @@ function _multiline(text, dimensions, target) {
 };
 
 function UserInterface() {
-    
-    this.currentIndex = 0;
+    if(UserInterface.activeInstance != null){
+        return UserInterface.activeInstance;
+    }
+
+    //this.currentIndex = 0;
     
     this.window = new Window("palette", "aboutJS PageItem Editor");
     this.window.orientation = "column";
@@ -73,12 +77,10 @@ function UserInterface() {
     this.container.spacing = 10;
     this.container.margins = 10;
 
-    this.controlGroups = [];
-    this.controls = [];
+    this.suigroups = [];
+    this.uicontrols = [];
     this.input = [];
     this.output = [];
-
-    this.isReady = false;
 
     UserInterface.activeInstance = this;
 }
@@ -88,14 +90,14 @@ function UserInterface() {
 UserInterface.activeInstance = null;
 UserInterface.constructors = aboutJS.utils.emptyObject("UserInterface elements constructors");
 UserInterface.constructors.group = function() {
-    var controlsGroup = this.container.add("group", undefined, { name: "controlsGroup_" + this.controlGroups.length });
+    var controlsGroup = UserInterface.activeInstance.container.add("group", undefined, { name: "controlsGroup_" + UserInterface.activeInstance.suigroups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
 
-    controlsGroup.index = this.controlGroups.push(controlsGroup) - 1;
-    return this.container['controlsGroup_' + controlsGroup.index];
+    controlsGroup.index = UserInterface.activeInstance.suigroups.push(controlsGroup) - 1;
+    return UserInterface.activeInstance.container['controlsGroup_' + controlsGroup.index];
 };
 UserInterface.constructors.label = function(text) {
     var _n = (typeof this["label"] != "undefined") ? "control" : "label";
@@ -164,7 +166,7 @@ UserInterface.defaults.container.width = 350;
 UserInterface.defaults.container.height = 150;
 UserInterface.defaults.container.name = function containerName() { 
     if(UserInterface.activeInstance != null){
-        return "Editing " + UserInterface.activeInstance.controlGroups.length + " Items:" 
+        return "Editing " + UserInterface.activeInstance.suigroups.length + " Items:" 
     }else{
         return undefined
     }
@@ -272,209 +274,37 @@ function fromPunctuation(input) {
     return displayedString;
 }
 
-UserInterface.prototype.add = function(){
-    var _type, _properties;
-    switch(arguments.length){
-        case 1:
-
+UserInterface.prototype.add = function(constructorString){
+    if(UserInterface.activeInstance == null){
+        throw ReferenceError("UserInterface has no active instances!")
     }
+    var _cstring;
+    if(typeof constructorString == "string"){
+        _cstring = constructorString.split("\n");
+        if(typeof _cstring == "string" && _cstring == constructorString){
+            _cstring = [constructorString]
+        }
+    }else if(constructorString instanceof Array){
+        _cstring = constructorString;
+    }else{
+        throw new TypeError("Invalid argument type for function add().\nExpected string || string[]; Received: "+ typeof constructorString);
+    };
+
+    _cstring.forEach(function(constructor){
+        var instance = UIControls.parseResourceString(constructor);
+        var currContLength = UserInterface.activeInstance.uicontrols.push(instance);
+        var currIndex = currContLength-1;
+        var __instance = UserInterface.activeInstance.uicontrols.lastItem();
+        __instance.parent = this;
+        __instance.index = currIndex;
+        var cntRef = __instance.elementConstructor.call();
+        __instance.reference = cntRef;
+        if(aboutJS.config.aboutJS.debug == true){$.writeln("added UIControls ["+currIndex+"] : "+__instance.type+", contents: "+__instance.contents+".")}
+    })
+
+    return this.suigroups.length;
 }
 
-UserInterface.prototype.addControlGroup = function addControls() {
-    var control = new UIControls(arguments);
-    var _index = this.controls.push(control) - 1;
-    this.controls.lastItem().add(this);
-    this.controls.lastItem().add = null;
-    this.controls.lastItem().index = _index;
-    return this.controls.length;
-};
-
-UserInterface.prototype.addMultiple = function (array) {
-    var controlsCount = 0;
-    var _this = this;
-    array.forEach(function (e) {
-        controlsCount = _this.addControlGroup(e)
-        return
-    });
-    return controlsCount;
-};
-
-String.prototype.
-
-UserInterface.prototype.preflight = function (verbose) {
-    var tsStart = Date.now();
-    var log = [];
-    var status = [];
-    var firstError = null;
-    var errors = 0;
-    var messages = {
-        header: "Index:    Message:    Time:    Since Call[ms]:    Timestamp:\n\n",
-        start: "Preflight started: ",
-        window: "Checking UserInterface window object: ",
-        windowName: "WARNING: Window name is not set. Default will be used.",
-        windowGo: "OK. (Not undefined and instance of Window).",
-        windowNoGo: "FAILED. (this.window is either undefined or not an instance of Window)",
-        container: "Checking UserInterface container object: ",
-        containerName: "WARNING: Container name is not set. Default will be used.",
-        containerNameSet: "Container name set: ",
-        containerGo: "OK. (Not undefined and instance of Panel).",
-        containerNoGo: "FAILED. (this.container is either undefined or not an instance of Panel)",
-        controls: "Checking applied UIControls objects: ",
-        noControls: "FAILED: There are no controls queued! (controls.length == 0)",
-        controlReferencesGo: "UIControl referenced ScriptUI elements: OK. (All controls are referenced.)",
-        controlReferencesNoGo: "UIControl referenced ScriptUI elements: FAILED. (References are missing.)",
-        controlGroups: "Checking ScriptUI control elements: ",
-        controlGroupsGo: "ScriptUI elements: OK. (All groups have defined labels and controls)",
-        controlGroupsGo: "ScriptUI elements: FAIL. (Not all control groups have defined labels and controls)",
-        undefinedLabel: "FAILED. ScriptUI control is missing a label object at index: ",
-        undefinedControl: "FAILED. ScriptUI control is missing at index: ",
-        undefinedLabelText: "FAILED. Control element label text is undefined or not a String intance at index: ",
-        undefinedControlText: "FAILED. Control element text is undefined or not a String instance at index: ",
-        windowOnCloseUndefined: "OnClose callback: FAILED. (typeof window.onClose is undefined instead of function)",
-        controlGroupOnChange: "ScriptUI control is missing onChange callback at index: ",
-        windowBadSize: "Window size mismatch, should be minimum around 300x50 px, is instead: "
-    }
-
-    function m(message, arg) {
-        var _ts = Date.now();
-        var _msg = ["[" + log.length + "]", messages[message], (arg == undefined) ? "" : arg, _date(), _ts - tsStart, _ts].join("  ") + "\n";
-        log.push(_msg);
-        if (verbose) {
-            $.writeln(_msg);
-            return
-        }
-    }
-
-    function e() {
-        firstError = log.lastItem();
-        errors += 1;
-        return "\n".pad("l", firstError, String.SHADE3) + firstError + "\n".pad("l", firstError, String.SHADE3) ;
-    }
-
-    m("header");
-    m("start");
-    m("window");
-    if (this.window.text == "aboutJS PageItem Editor") { m("windowName") };
-    if (typeof this.window != "undefined" && this.window instanceof Window) {
-        status.push(true)
-        m("windowGo");
-    } else {
-        status.push(false)
-        m("windowNoGo");
-        return e();
-    };
-    m("container");
-    if (this.container.text == "") {
-        m("containerName")
-        var name = this.controlGroups.length + " PageItems:";
-        this.container.text = name;
-        m("containerNameSet", name);
-    }
-    if (typeof this.container != "undefined" && this.container instanceof Panel) {
-        status.push(true)
-        m("containerGo");
-    } else {
-        status.push(false)
-        m("containerNoGo");
-        return e();
-    };
-    m("controls");
-    if(this.controls.length == 0){
-        status.push(false)
-        m("noControls");
-        return e();
-    }
-    if (this.controls.map(function (e) { return e.reference }).nonEmpty().length == this.controls.length) {
-        status.push(true)
-        m("controlReferencesGo");
-    } else {
-        status.push(false)
-        m("controlReferencesNoGo");
-        return e();
-    };
-
-    var cgTest = this.controlGroups.map(function (e) {
-
-        var okay = true;
-
-        var labelInstance = e["label"] instanceof StaticText;
-        if (!labelInstance) {
-            status.push(false);
-            m("undefinedLabel", e.index);
-            return e();
-            okay = false;
-        } else {
-            status.push(true);
-        }
-
-        var labelText = typeof e["label"].text;
-        if (labelText != "string") {
-            status.push(false);
-            m("undefinedLabel", e.index);
-            return e();
-            okay = false;
-        } else {
-            status.push(true);
-        };
-
-        var controlInstance = e["control"] instanceof EditText;
-        if (!controlInstance) {
-            status.push(false);
-            m("undefinedControl", e.index);
-            return e();
-            okay = false;
-        } else {
-            status.push(true);
-        }
-
-        var controlText = typeof e["control"].text;
-        if (controlText != "string") {
-            status.push(false);
-            m("undefinedControlText", e.index);
-            return e();
-            okay = false;
-        } else {
-            status.push(true);
-        };
-
-        var controlOnChange = typeof e["control"].onChange;
-        if (controlOnChange != "function") {
-            status.push(false);
-            m("controlGroupOnChange", e.index);
-            return e();
-            okay = false;
-        } else {
-            status.push(true);
-        };
-
-
-        if (!okay) { return e } else { return null };
-    }).unique();
-
-    if (cgTest.length == 1 && cgTest[0] == null) {
-        status.push(true);
-        m("controlGroupsGo");
-    } else {
-        status.push(false);
-        m("controlGroupsNoGo");
-        return e();
-    }
-
-    if (typeof this.window.onClose == "undefined") {
-        status.push(false);
-        m("windowOnCloseUndefined");
-        return e();
-    } else {
-        status.push(true);
-    };
-
-    var w = this.window.size[0];
-    var h = this.window.size[1];
-    if (w < 200 || h < 50) {
-        m("windowBadSize");
-        return e();
-    }
-};
 
 UserInterface.prototype.save = function () {
     var emptySave = aboutJS.utils.emptyObject("[object UserInterface SaveData]");
