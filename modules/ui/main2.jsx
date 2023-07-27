@@ -65,7 +65,7 @@ function UserInterface() {
 
     //this.currentIndex = 0;
     
-    this.window = new Window("palette", "aboutJS PageItem Editor");
+    this.window = new Window("dialog", "aboutJS PageItem Editor");
     this.window.orientation = "column";
     this.window.alignChildren = ["left", "top"];
     this.window.spacing = 10;
@@ -90,20 +90,20 @@ function UserInterface() {
 UserInterface.activeInstance = null;
 UserInterface.constructors = aboutJS.utils.emptyObject("UserInterface elements constructors");
 UserInterface.constructors.group = function() {
-    var controlsGroup = UserInterface.activeInstance.container.add("group", undefined, { name: "controlsGroup_" + UserInterface.activeInstance.suigroups.length });
+    var controlsGroup = UserInterface.activeInstance.container.add("group", undefined, { name: "suiGroup" + UserInterface.activeInstance.suigroups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
 
     controlsGroup.index = UserInterface.activeInstance.suigroups.push(controlsGroup) - 1;
-    return UserInterface.activeInstance.container['controlsGroup_' + controlsGroup.index];
+    return UserInterface.activeInstance.container['suiGroup' + controlsGroup.index];
 };
 UserInterface.constructors.label = function(text) {
     var _n = (typeof this["label"] != "undefined") ? "control" : "label";
     var label = this.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
-    label.preferredSize.width = UserInterface.defaults.control.width;
+    label.preferredSize.width = 70;
     label.preferredSize.height = UserInterface.defaults.lineHeight;
     label.justify = "center";
     label.index = this.index;
@@ -303,6 +303,32 @@ UserInterface.prototype.add = function(constructorString){
     })
 
     return this.suigroups.length;
+}
+
+UserInterface.prototype.clear = function(){
+    
+   this.uicontrols.forEach(function(e,i,t){
+        var curr = "suiGroup"+i;
+        this.container.remove(curr);
+        return t.remove(i);
+   })
+    if(
+        this.uicontrols.length == 0 && 
+        this.suigroups.length==0 &&
+        this.container.children.length == 0   
+    ){
+        return true
+    }else{
+        return false
+    }
+}
+
+UserInterface.prototype.destroy = function(){
+    this.window.close();
+    this.clear();
+    UserInterface.activeInstance = undefined;
+    //delete editor.ui
+    return true
 }
 
 

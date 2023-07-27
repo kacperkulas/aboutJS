@@ -129,7 +129,7 @@ UIControls.parseJSON = function (jsonString) {
 
 UIControls.parseResourceString = function(resourceString){
     var __type = resourceString.split(" ",1).shift();
-    var values = resourceString.remove(_type, " {lines: ", " {lines:", "label", "contents", "help", "}").replace(/^\ |^\:/, "").split(", :");
+    var values = resourceString.remove(__type, " {lines: ", " {lines:", "label", "contents", "help", "}").replace(/^\ |^\:/, "").split(", :");
     var __lines = Number(values[0].replace(/^\ /, ""));
     var __label = values[1].replace(/^\ /, "");
     var __contents = values[2].replace(/^\ /, "");
