@@ -59,13 +59,13 @@ function _multiline(text, dimensions, target) {
 };
 
 function UserInterface() {
-    if(UserInterface.activeInstance != null){
+    if (UserInterface.activeInstance != null) {
         return UserInterface.activeInstance;
     }
 
     //this.currentIndex = 0;
-    
-    this.window = new Window("dialog", "aboutJS PageItem Editor");
+
+    this.window = new Window("palette", "aboutJS PageItem Editor");
     this.window.orientation = "column";
     this.window.alignChildren = ["left", "top"];
     this.window.spacing = 10;
@@ -89,7 +89,7 @@ function UserInterface() {
 
 UserInterface.activeInstance = null;
 UserInterface.constructors = aboutJS.utils.emptyObject("UserInterface elements constructors");
-UserInterface.constructors.group = function() {
+UserInterface.constructors.group = function () {
     var controlsGroup = UserInterface.activeInstance.container.add("group", undefined, { name: "suiGroup" + UserInterface.activeInstance.suigroups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
@@ -99,33 +99,36 @@ UserInterface.constructors.group = function() {
     controlsGroup.index = UserInterface.activeInstance.suigroups.push(controlsGroup) - 1;
     return UserInterface.activeInstance.container['suiGroup' + controlsGroup.index];
 };
-UserInterface.constructors.label = function(text) {
-    var _n = (typeof this["label"] != "undefined") ? "control" : "label";
-    var label = this.add("statictext", undefined, undefined, { name: _n, multiline: true });
+UserInterface.constructors.label = function (text) {
+    var group = UserInterface.activeInstance.suigroups.lastItem();
+    var _n = (typeof group["label"] != "undefined") ? "control" : "label";
+    var label = group.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
     label.preferredSize.width = 70;
     label.preferredSize.height = UserInterface.defaults.lineHeight;
     label.justify = "center";
-    label.index = this.index;
-    return this[_n];
+    label.index = group.index;
+    return label;
 };
-UserInterface.constructors.singleline = function(text, width, height) {
-    var control = this.add('edittext {properties: {name: "control", multiline: false}}');
+UserInterface.constructors.singleline = function (text, width, height) {
+    var group = UserInterface.activeInstance.suigroups.lastItem();
+    var control = group.add('edittext {properties: {name: "control", multiline: false}}');
     control.text = text;
     control.preferredSize.width = (width || UserInterface.defaults.control.width)
     control.preferredSize.height = (height || UserInterface.defaults.lineHeight);
     control.alignment = ["left", "fill"];
-    control.index = this.index;
-    return this["control"];
+    control.index = group.index;
+    return control;
 };
-UserInterface.constructors.multiline = function(text, width, height) {
-    var control = this.add('edittext {properties: {name: "control", multiline: true}}');
+UserInterface.constructors.multiline = function (text, width, height) {
+    var group = UserInterface.activeInstance.suigroups.lastItem();
+    var control = group.add('edittext {properties: {name: "control", multiline: true}}');
     control.text = text;
     control.preferredSize.width = (width || UserInterface.defaults.control.width)
-    control.preferredSize.height = (height || UserInterface.defaults.lineHeight*text.lines().length);
+    control.preferredSize.height = (height || UserInterface.defaults.lineHeight * text.lines().length);
     control.alignment = ["left", "fill"];
     control.index = this.index;
-    return this["control"];
+    return control;
 };
 
 UserInterface.defaults = aboutJS.utils.emptyObject("UserInterface defaults");
@@ -164,10 +167,10 @@ UserInterface.defaults.window.type = "palette";
 UserInterface.defaults.container = aboutJS.utils.emptyObject("Container defaults");
 UserInterface.defaults.container.width = 350;
 UserInterface.defaults.container.height = 150;
-UserInterface.defaults.container.name = function containerName() { 
-    if(UserInterface.activeInstance != null){
-        return "Editing " + UserInterface.activeInstance.suigroups.length + " Items:" 
-    }else{
+UserInterface.defaults.container.name = function containerName() {
+    if (UserInterface.activeInstance != null) {
+        return "Editing " + UserInterface.activeInstance.suigroups.length + " Items:"
+    } else {
         return undefined
     }
 };
@@ -186,10 +189,10 @@ UserInterface.defaults.control = aboutJS.utils.emptyObject("Control defaults");
 UserInterface.defaults.control.width = 250;
 UserInterface.defaults.control.height = UserInterface.defaults.lineHeight;
 UserInterface.defaults.control.alignment = ["left", "fill"];
-UserInterface.defaults.control.calculateLines = function cheight(){
+UserInterface.defaults.control.calculateLines = function cheight() {
     var _text = this.arguments[0];
     var _lines = _text.lines().length;
-    return _lines*UserInterface.defaults.lineHeight;
+    return _lines * UserInterface.defaults.lineHeight;
 }
 
 UserInterface.saveData = [];
@@ -218,27 +221,27 @@ UserInterface.prototype.getUIControls = function (arg) {
     }
 }
 
-function _isJSONParseableString(string){
-    try{
+function _isJSONParseableString(string) {
+    try {
         JSON.parse(string);
         return true
-    }catch(err){
+    } catch (err) {
         return false
     }
 };
 
-function _isScriptUIResourceString(){
+function _isScriptUIResourceString() {
 
 };
 
-function _stringResourceGetType(string){
+function _stringResourceGetType(string) {
     var _type, _string
     _string = string.split(/\ |\{|\ \{/gm, 1)[0];
     _type = (!!_string.length) ? _string : undefined;
     return _type;
 }
 
-function _addParseDataString(stringData){
+function _addParseDataString(stringData) {
 
 }
 
@@ -274,60 +277,59 @@ function fromPunctuation(input) {
     return displayedString;
 }
 
-UserInterface.prototype.add = function(constructorString){
-    if(UserInterface.activeInstance == null){
+UserInterface.prototype.add = function (constructorString) {
+    if (UserInterface.activeInstance == null) {
         throw ReferenceError("UserInterface has no active instances!")
     }
     var _cstring;
-    if(typeof constructorString == "string"){
+    if (typeof constructorString == "string") {
         _cstring = constructorString.split("\n");
-        if(typeof _cstring == "string" && _cstring == constructorString){
+        if (typeof _cstring == "string" && _cstring == constructorString) {
             _cstring = [constructorString]
         }
-    }else if(constructorString instanceof Array){
+    } else if (constructorString instanceof Array) {
         _cstring = constructorString;
-    }else{
-        throw new TypeError("Invalid argument type for function add().\nExpected string || string[]; Received: "+ typeof constructorString);
+    } else {
+        throw new TypeError("Invalid argument type for function add().\nExpected string || string[]; Received: " + typeof constructorString);
     };
 
-    _cstring.forEach(function(constructor){
+    _cstring.forEach(function (constructor) {
         var instance = UIControls.parseResourceString(constructor);
         var currContLength = UserInterface.activeInstance.uicontrols.push(instance);
-        var currIndex = currContLength-1;
+        var currIndex = currContLength - 1;
         var __instance = UserInterface.activeInstance.uicontrols.lastItem();
         __instance.parent = this;
         __instance.index = currIndex;
         var cntRef = __instance.elementConstructor.call();
         __instance.reference = cntRef;
-        if(aboutJS.config.aboutJS.debug == true){$.writeln("added UIControls ["+currIndex+"] : "+__instance.type+", contents: "+__instance.contents+".")}
+        if (aboutJS.config.aboutJS.debug == true) { $.writeln("added UIControls [" + currIndex + "] : " + __instance.type + ", contents: " + __instance.contents + ".") }
     })
 
     return this.suigroups.length;
 }
 
-UserInterface.prototype.clear = function(){
-    
-   this.uicontrols.forEach(function(e,i,t){
-        var curr = "suiGroup"+i;
-        this.container.remove(curr);
-        return t.remove(i);
-   })
-    if(
-        this.uicontrols.length == 0 && 
-        this.suigroups.length==0 &&
-        this.container.children.length == 0   
-    ){
+UserInterface.prototype.clear = function () {
+
+    var ctls = this.uicontrols;
+    this.uicontrols.forEach(function (e, i, t) {
+        var toremove = e.reference.parent;
+        UserInterface.activeInstance.container.remove(toremove);
+    })
+
+    if(this.container.children.length == 0){
+        this.uicontrols = [];
+        this.suigroups = [];
         return true
     }else{
         return false
     }
 }
 
-UserInterface.prototype.destroy = function(){
+UserInterface.prototype.destroy = function () {
     this.window.close();
     this.clear();
     UserInterface.activeInstance = undefined;
-    //delete editor.ui
+   // delete aboutJS.modules.editor.exports.ui;
     return true
 }
 
