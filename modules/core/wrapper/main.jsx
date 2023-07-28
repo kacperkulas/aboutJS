@@ -14,11 +14,8 @@ var closure = function(fn){
     return Function(_body);
 }
 
-function moduleLoader(moduleArgs, modulePath, thisArgs){
-    if(typeof moduleArgs != "string"){throw new TypeError("Incorrect type of module arguments. Expected: string, received: "+typeof moduleArgs);}
+function moduleLoader(modulePath){
     if(typeof modulePath == "undefined"){throw new ReferenceError("Module path is undefined.");}
-    
-    var _thisArgs = Array.prototype.slice.call(arguments, 2);
     
     var _mpath;
     if(modulePath instanceof File){
@@ -28,21 +25,28 @@ function moduleLoader(moduleArgs, modulePath, thisArgs){
     }else if(typeof modulePath == "string" && File(modulePath).exists == false){
         try{
             _mpath = aboutJS.require.resolve(modulePath);
-        }catch(err){
-            throw new ReferenceError("Provided path could not be resolved: "+modulePath);
-        }
-    }
-    else{
-        throw new ReferenceError("Provided path is invalid: "+modulePath);
-    }
+        }catch(err){ throw new ReferenceError("Provided path could not be resolved: "+modulePath); }
+    }else{ throw new ReferenceError("Provided path is invalid: "+modulePath); }
+
+    function Module() {
+        this.__filename = "";
+        this.__dirname = "";
+        this.exports = {};
+        this.exports.__proto__ = null;
+        this.exports.toString = function () {
+            return "localmodule: " + File(_mpath).name.split(".")[0];
+        };
+    };
 
     try{
-        var _module = aboutJS.utils.emptyObject("module "+_mpath.split("/").pop().split(".")[0]);
-        var _moduleCode = aboutJS.utils.readFile(_mpath);
-        var _wrapper = Function(new String(moduleArgs), _moduleCode);
-        _wrapper.call(_module, _thisArgs);
-        return _module;
-        
+        var moduleCode = aboutJS.utils.readFile(_mpath);
+        var module = new Module();
+        module.__filename = _mpath;
+        module.__dirname = File(_mpath).parent.fullName;
+        var wrapper = Function("module, exports, __filename, __dirname, $", moduleCode);
+        wrapper(module, module.exports, module.__filename, module.__dirname, $);
+        return module.exports;
+
     }catch(err){
         var _lineIndex = err["line"];
         var _srcString = err["source"].split("\n")
@@ -53,30 +57,25 @@ function moduleLoader(moduleArgs, modulePath, thisArgs){
 
 }
 
-function tcBlock(fn, errorFn, args){
+function tcBlock(fn, errorFn){
     if(typeof fn != "function"){
         throw TypeError("Try-Catch wrapper: Expected a Function instance as fist argument, got: "+typeof fn);
     }
+    var args;
     if(arguments.length > 3){
-        var argarray = Array.prototype.slice.call(arguments);
+        args = Array.prototype.slice.call(arguments,2);
         $.writeln(argarray);
-        var _fn = argarray[0];
-        var _errFn = argarray[1];
-        var _args = argarray.slice(2);
-    }else{
-        var _fn = fn;
-        var _errFn = errorFn;
-        var _args = args;
-    };
+        //var _args = argarray.slice(2);
+    }    
 
-    if(_errFn == undefined){
-        _errFn = function(error){throw error};
+    if(errorFn == undefined){
+        errorFn = function(error){throw error};
     };
 
     try{
-        return _fn(_args);
+        return fn(args);
     }catch(err){
-        _errFn(err);
+        return errorFn(err);
     }
 }
 
