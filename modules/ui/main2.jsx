@@ -4,7 +4,8 @@ var localmodule = aboutJS.require("wrapper").loader;
 
 function UserInterface() {
     if(Object.prototype.isPrototypeOf.call(UserInterface.prototype, this)){
-        throw Error("UserInterface has no constructor and is initialized via UserInterface.init() call.")
+        newInstance();
+        return UserInterface.activeInstance;
     }
     if (UserInterface.activeInstance != null){
         if(aboutJS.config.aboutJS.debug == true){$.writeln("Warning: UserInterface instance is already constructed, returning active instance.")}
@@ -28,10 +29,7 @@ UserInterface.defaults = localmodule("ui/defaults.jsx")
 UserInterface.prototype = new Object.EMPTY("[object UserInterface]");
 
 UserInterface.init = function(windowType){
-    if(UserInterface.activeInstance != null){
-        throw Error("UserInterface is already initialized.");
-    }
-
+   
     newInstance();
     switch(windowType){
         default:
@@ -44,6 +42,7 @@ UserInterface.init = function(windowType){
             break;
     }
 }
+
 UserInterface.prototype.add = function (constructorString) {
     if (UserInterface.activeInstance == null) {
         throw ReferenceError("UserInterface has no active instances!")

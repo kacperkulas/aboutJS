@@ -1,39 +1,34 @@
 
 var constructors = new Object.EMPTY("UserInterface Element Constructors");
-var uiobject = UserInterface.activeInstance;
 var ui = UserInterface;
 
 constructors.dialog = function(){
-    uiobject = UserInterface.activeInstance;
-    if(!(uiobject instanceof UserInterface)){
-        throw TypeError("Function target is not an instance of UserInterface.");
-    }
-    uiobject.window = new Window("dialog", "aboutJS PageItem Editor");
-    uiobject.window.orientation = "column";
-    uiobject.window.alignChildren = ["left", "top"];
-    uiobject.window.spacing = 10;
-    uiobject.window.margins = 10;
+    UserInterface.activeInstance.window = new Window("dialog", "aboutJS PageItem Editor");
+    UserInterface.activeInstance.window.orientation = "column";
+    UserInterface.activeInstance.window.alignChildren = ["left", "top"];
+    UserInterface.activeInstance.window.spacing = 10;
+    UserInterface.activeInstance.window.margins = 10;
 
-    uiobject.container = uiobject.window.add("panel", undefined, undefined, { name: "container" });
-    uiobject.container.orientation = "column";
-    uiobject.container.alignChildren = ["left", "top"];
-    uiobject.container.spacing = 10;
-    uiobject.container.margins = 10;
+    UserInterface.activeInstance.container = UserInterface.activeInstance.window.add("panel", undefined, undefined, { name: "container" });
+    UserInterface.activeInstance.container.orientation = "column";
+    UserInterface.activeInstance.container.alignChildren = ["left", "top"];
+    UserInterface.activeInstance.container.spacing = 10;
+    UserInterface.activeInstance.container.margins = 10;
 }
 
 constructors.group = function () {
-    var controlsGroup = uiobject.container.add("group", undefined, { name: "suiGroup" + uiobject.groups.length });
+    var controlsGroup = UserInterface.activeInstance.container.add("group", undefined, { name: "suiGroup" + UserInterface.activeInstance.groups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
 
-    controlsGroup.index = uiobject.groups.push(controlsGroup) - 1;
-    return uiobject.container['suiGroup' + controlsGroup.index];
+    controlsGroup.index = UserInterface.activeInstance.groups.push(controlsGroup) - 1;
+    return UserInterface.activeInstance.container['suiGroup' + controlsGroup.index];
 };
 
 constructors.label = function (text, height) {
-    var group = uiobject.groups.lastItem();
+    var group = UserInterface.activeInstance.groups.lastItem();
     var _n = (typeof group["label"] != "undefined") ? "control" : "label";
     var label = group.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
@@ -45,7 +40,7 @@ constructors.label = function (text, height) {
 };
 
 constructors.singleline = function (text) {
-    var group = uiobject.groups.lastItem();
+    var group = UserInterface.activeInstance.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: false}}');
     control.text = text;
     control.preferredSize.width = ui.defaults.control.width
@@ -56,7 +51,7 @@ constructors.singleline = function (text) {
 };
 
 constructors.multiline = function (text) {
-    var group = uiobject.groups.lastItem();
+    var group = UserInterface.activeInstance.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: true}}');
     control.text = text;
     control.preferredSize.width = ui.defaults.control.width
