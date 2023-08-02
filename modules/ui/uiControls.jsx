@@ -103,8 +103,8 @@ UIControls.prototype.stringify = function (minified) {
     }
 }
 
-var _tcs1 = 'multiline {lines: 3, label: "labelString", contents: "contentsString", help:"aaa bbb ccc\nlolololo\n}'
-var _tcs2 = 'singleline {lines: 3, label: "labelString"}'
+var _tcs1 = 'multiline {lines: 3, label: "lbelString", contents: "cntentsString"}'
+var _tcs2 = 'singleline {lines: 1, label: "lbelString"}'
 function _parseFromResourceString(resource){
     var arrayString = resource.split(" ", 1);
     var _type = arrayString.shift();

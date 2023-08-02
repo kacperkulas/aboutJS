@@ -77,7 +77,39 @@ UserInterface.prototype.build = function(type){
 
 UserInterface.prototype.show = function(){
     if(this.isReady == false){
-        throw ReferenceError("UserInterface is not ready: UserInterafce.window object is invalid.")
+        throw ReferenceError("UserInterface is not ready: UserInterface.window object is invalid.")
     }
-    
-}
+    var callbacks = localmodule("ui/callbacks.jsx");
+    this.window.onShow = callbacks.window.onShow;
+    this.window.onClose = callbacks.window.onClose;
+    this.container.onShow = callbacks.container.onShow;
+    this.groups.lastItem().onDeactivate = callbacks.control.lastControlOnDeactivate;
+
+    var opcode = this.window.show();
+    if(opcode){
+        return this.output;
+    }else{
+        return UserInterface.activeInstance.output
+    }
+};
+
+UserInterface.prototype.clear = function(){
+    this.isReady = false;
+    this.groups = [];
+    var cDel = delete this.container;
+    var wDel = delete this.window;
+    if((cDel&&wDel)==true){
+        return true
+    }else{
+        return false
+    }
+};
+
+UserInterface.prototype.clearAll = function(){
+   this.controls = [];
+   this.output = [];
+   var wasCleared = UserInterface.prototype.clear.call(this);
+   return wasCleared;
+};
+
+
