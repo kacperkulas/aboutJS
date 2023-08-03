@@ -1,48 +1,56 @@
+var debug = aboutJS.require("debug");
 var selection = aboutJS.require("selection");
-var EditorStrategy = aboutJS.require("editor/strategy.jsx")
-//new aboutJS.Enum("EMPTY_STRATEGY");
-var strategies = [];
-var strategypath = __root + "/modules/editor/strategies/";
-var strategyConflictMessage = 'Konflikt sposobów przetwarzania!\
-                            Obiekt "%object%" może zostać przetworzony następującymi sposobami:\
-                            %applicable%\
-                            Podaj numer strategii jakiej ma użyć edytor:';
+var EditorStrategy = aboutJS.require("editor/strategy.jsx");
+var UserInterface = aboutJS.require("ui");
 
-var selectedpageitems = [];
-var selectedstrategies = [];
-var selecteduiconstructors = [];
+function Editor(){
+
+}
+
+Editor.strategies = [];
+Editor.strategypaths = [
+    __root+"/modules/editor/strategies"
+];
+
+Editor.prototype = new Object.EMPTY("[object PageItemEditor]");
+Editor.prototype.run = function(){
+
+};
 
 function loadStrategies(force) {
     var _forceArg = Boolean(force) || false;
-    var folder = Folder(strategypath);
-    if (folder.exists == false) {
-        throw new ReferenceError("Strategy path does not resolve to valid Folder object:\n" + strategypath);
-    }
-    var strategyFiles = folder.getFiles("*.jsx");
-    strategyFiles.forEach(function (e) {
-        try {
-            strategies.push(new EditorStrategy(e.fullName));
+    Editor.strategypaths.forEach(function(e,i,t){
+        var folder = Folder(e);
+        if(!folder.exists){
             return
-        } catch (err) {
-            aboutJS.log(err.message);
-            $.writeln(err.message, "\nline: ", err.line - 2, " : ", err.source.lines()[err.line - 2]);
-            if (!_forceArg) {
-                throw err
-            };
-        };
+        }else{
+            var files = folder.getFiles("*.jsx");
+            var sModules = files.map(function(e,i,t){
+                return new EditorStrategy(e.fullName);
+            });
+            Editor.strategies.push(sModules);
+        }
     });
-    if (strategyFiles.length == strategies.length) {
+    Editor.strategies = Editor.strategies.flatten();
+    if(Editor.strategies.length > 0){
+        debug.out("Editor: loaded ", Editor.strategies.length, " EditorStrategy modules.");
         return true
-    } else {
-        aboutJS.log("Not all strategies could be loaded!");
+    }else{
+        debug.out("Editor: no strategy has been loaded! Paths:\n", Editor.strategypaths.join("\n"));
         return false
     }
 };
 
 function unloadStrategies() {
-    var ln = strategies.length;
-    strategies = [];
-    $.writeln("Unloaded ", ln, " strategies.");
+    
+    if(Editor.strategies.length == 0){
+        debug.out("Nothing unloaded, Editor.strategies.length was 0.");
+        return false;
+    }
+
+    var ln = Editor.strategies.length;
+    Editor.strategies = [];
+    debug.out("Unloaded ", ln, " strategies.");
     return true;
 };
 

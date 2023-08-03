@@ -1,3 +1,5 @@
+var debugOn = false;
+
 function methodDebugger(method, args) {
     var _result;
     function _getLine(err) {
@@ -28,11 +30,11 @@ function _isModule(string) {
 }
 
 
-function quickDebug(method, args){
+function quickDebug(method, args) {
     errorLine.toConsole = true;
-    try{
+    try {
         method(args);
-    }catch(err){
+    } catch (err) {
         errorLine(err);
     }
 }
@@ -54,11 +56,11 @@ function errorLine(err) {
     if (_file == "[ File Name ]: ") {
         var rawcode = err["source"].lines();
         var maxn = rawcode.length.toString().length;
-        var code = "[ Source ]: \n"+ "\n".pad("r", 101, String.SHADE1) +"\n" + rawcode.map(function (e, i) {
+        var code = "[ Source ]: \n" + "\n".pad("r", 101, String.SHADE1) + "\n" + rawcode.map(function (e, i) {
             if (i == _lineIndex) {
                 var num = "| " + i.toString().pad("l", maxn, " ") + " |" + String.TRIANGLE_RIGHT;
                 var pad = num.pad("l", 17, String.SHADE3);
-                var padR = ("\t"+String.TRIANGLE_LEFT+"|");
+                var padR = ("\t" + String.TRIANGLE_LEFT + "|");
             } else {
                 var num = "| " + i.toString().pad("l", maxn, " ") + " |";
                 var pad = num.pad("l", 16, String.SHADE1);
@@ -68,7 +70,7 @@ function errorLine(err) {
         _file = code;
     }
     var _offendingLine = _srcString[_lineIndex].replace("\t", "");
-    var msg = ["\n".pad("r", 101, String.SHADE1) +"\n", ("[ ERROR ]: " + err.message),
+    var msg = ["\n".pad("r", 101, String.SHADE1) + "\n", ("[ ERROR ]: " + err.message),
     ("[ Line " + _lineIndex + " ]: " + _offendingLine.replace(/\t/g, "")), _file].join("\n");
     if (errorLine.toConsole) {
         return $.writeln(msg);
@@ -129,6 +131,78 @@ function getFunctionNames(obj) {
     }
 }
 
+function out() {
+    if (aboutJS.require.cache.debug.exports.on == true) {
+        return $.writeln(Array.prototype.slice.call(arguments).join(""));
+    } 
+};
+
+function assert() {
+    var args = Array.prototype.slice.call(arguments);
+    if (args.length == 1 && typeof args[0] == "boolean") {
+        if (args[0] == false) {
+            throw EvalError("Assertion condition has not been met.");
+        }
+    } else if (args.length == 2) {
+        if (args[0] != args[1]) {
+            throw EvalError("Assertion condition has not been met.");
+        }
+    } else if (args.length > 2 && typeof args[1] == "string") {
+        var predicate = args[0];
+        var condition = args.slice(2);
+        switch (args[1]) {
+            case ">":
+            case "gt":
+                if (!(predicate > condition)) { throw EvalError("Assertion condition has not been met."); };
+                break;
+            case ">=":
+            case "ge":
+                if (!(predicate >= condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "<":
+            case "lt":
+                if (!(predicate < condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "<=":
+            case "le":
+                if (!(predicate <= condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "!=":
+            case "ne":
+                if (!(predicate != condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "==":
+            case "eq":
+                if (!(predicate == condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "===":
+            case "is":
+                if (!(predicate === condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+            case "!==":
+            case "not":
+                if (!(predicate !== condition)) { throw EvalError("Assertion condition has not been met."); }
+                break;
+        }
+    }
+    return true
+}
+
+function start(){
+    $.writeln("aboutJS: debugging output turned on");
+    module.exports.on = true;
+};
+
+function stop(){
+    $.writeln("aboutJS: debugging output turned off");
+    module.exports.on = false;
+};
+
+module.exports.on = false;
+module.exports.start = start;
+module.exports.stop = stop;
+module.exports.out = out;
+module.exports.assert = assert;
 
 module.exports.method = methodDebugger;
 

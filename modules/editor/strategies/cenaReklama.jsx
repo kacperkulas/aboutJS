@@ -58,14 +58,14 @@ strategy.name = "Cena Reklama";
 strategy.ui.controls = "singleline";
 strategy.ui.lines = 1;
 strategy.ui.label = "Cena";
-strategy.ui.help = '(/)[netto] [brutto] (jednostka)\
-/ - cena od (opcjonalnie)\
-netto brutto - ceny oddzielone spacją\
-jednostka - dopisek do "brutto/[?]" (opcjonalnie)\
-\
-Przykład: "/3.20 op." : od 3,20 \u00B6 3,20 BRUTTO/OP.\
-Separatory: netto/brutto = SPACJA, całe/dziesiętne = (. lub ,)\
-Wartość domyślna: "0,00"';
+// strategy.ui.help = '(/)[netto] [brutto] (jednostka)\
+// / - cena od (opcjonalnie)\
+// netto brutto - ceny oddzielone spacją\
+// jednostka - dopisek do "brutto/[?]" (opcjonalnie)\
+// \
+// Przykład: "/3.20 op." : od 3,20 \u00B6 3,20 BRUTTO/OP.\
+// Separatory: netto/brutto = SPACJA, całe/dziesiętne = (. lub ,)\
+// Wartość domyślna: "0,00"';
 
 strategy.ui.defaultContent = "0,00";
 
