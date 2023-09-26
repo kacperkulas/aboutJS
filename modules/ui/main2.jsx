@@ -112,4 +112,5 @@ UserInterface.prototype.clearAll = function(){
    return wasCleared;
 };
 
+module.exports.User
 

@@ -56,7 +56,7 @@ function unloadStrategies() {
 
 function determineStrategy(pageitem) {
     var applicable = [];
-    strategies.forEach(function (e, i) {
+    Editor.strategies.forEach(function (e, i) {
         try {
             var test = e.canProcess(pageitem);
         } catch (error) {
@@ -75,7 +75,7 @@ function determineStrategy(pageitem) {
     };
 
     if (applicable.length == 1) {
-        return strategies[applicable[0]];
+        return Editor.strategies[applicable[0]];
     } else {
         var applicableList = applicable.map(function (e, i) {
             return i + 1 + " - " + e.name;
