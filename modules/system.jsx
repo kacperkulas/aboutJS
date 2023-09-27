@@ -141,15 +141,31 @@ Module.prototype.__proto__ = null;
 Module.prototype.toString = function () {
     return this.__filename.split("/").pop().split(".")[0] + "@" + this.id;
 };
-Module.prototype.log = new Object.EMPTY("Debug log");
-Module.prototype.log.messages = [];
-Module.prototype.log.writeln = function () {
-    var msg = Array.prototype.slice.call(arguments, 0);
-    var _msg = [_date(), " ", msg.flatten().join(" ")];
-    this.messages.push(_msg.join(""));
-}
+Module.prototype.log = (function(){
+    var messages = [];
+    var module = this.id;
+    var _msg = function () {
+        var msg = Array.prototype.slice.call(arguments, 0);
+        var _msg = [_date(), " ", msg.flatten().join(" ")];
+        this.messages.push(_msg.join(""));
+    }
+    var _err = function(){
+        var msg = Array.prototype.slice.call(arguments, 0);
+        var _msg = [_date(), "[ERROR]>", msg.flatten().join(" "), "in", module.toString()].join(" ");
+        this.messages.push(_msg);
+        throw Error([msg.flatten().join(" "), "in", module].join(" "));
+    }
+    var _log = new Object.EMPTY("debug log");
+    _log.messages = messages;
+    _log.msg = _msg;
+    _log.err = _err;
 
-function _require(id) {
+    return _log;
+}())
+
+
+function _require(id, mode) {
+    mode = mode || 0;
     if (typeof _require.cache[id] != "undefined") {
         return _require.cache[id].exports;
     }
@@ -170,22 +186,58 @@ function _require(id) {
     module.id = id;
     module.__filename = filename;
     module.__dirname = file.parent.fullName;
-    module.index = _require.cache.length;
-    module.type = filename.indexOf("core") != -1 ? "core" : "aboutJS module";
-    _require.cache[id] = module;
-    _require.cache.length++;
-    var wrapper = Function("module, require, $, aboutJS, exports, imports", fileContents);
-    wrapper(module, _require, $, aboutJS, module.exports, module.imports, fileContents);
-    module.log.writeln(module.toString(), " > Module required. Assigned index: ", module.index);
+
+    switch (mode) {
+        case 0: //global require + caching;
+            module.index = _require.cache.length;
+            module.type = filename.indexOf("core") != -1 ? "core" : "aboutJS";
+            _require.cache[id] = module;
+            _require.cache.length++;
+            break;
+
+        case 1: //local require, no caching;
+            module.type = "local";
+            delete module.index;
+    }
+
+    var wrapper = Function("module, require, $, aboutJS, exports, imports, log", fileContents);
+    wrapper(module, _require, $, aboutJS, module.exports, module.imports, module.log, fileContents);
+    module.log.msg(module.toString(), "> Module required as", module.type, "module. Assigned index:", (module.index || "none."));
+
+    if (module.type == "local") {
+        return module;
+    }
 
     if (typeof module.exports == "undefined" && module.type == "core") {
         delete module.exports;
         return module;
     }
+
     return module.exports
+}
+
+function _local(id) {
+    return _require(id, 1);
+};
+
+function _unrequire(id){
+    if(typeof _require.cache[id] != "undefined"){
+        var name = _require.cache[id].toString();
+        var state = delete _require.cache[id];
+
+        if(state){
+            _require.cache.length -= 1;
+            return $.writeln("Unloaded module ", name);
+        }else{
+            return $.writeln("Module ", name, " could not be unloaded.");
+        }
+    }else{
+        return $.writeln(id, " could not be found in require.cache.");
+    }
 }
 
 _require.cache = new Object.EMPTY("Modules Cache");
 _require.cache.length = 0;
-
 _require.resolve = _resolve;
+_require.local = _local;
+_require.drop = _unrequire;
