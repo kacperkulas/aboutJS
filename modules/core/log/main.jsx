@@ -1,108 +1,68 @@
-
-
-/**
- * Writes message to the log file. Arguments are concatenated, with date, caller and user in the resulting message.
- * @returns {any}
- */
-
-function write(){
-    var file = File(__local+"/aboutJS_log.txt");
-    switch(arguments[0]){
-        case "DIVIDER":
-            file.open("a");
-            file.write(write.Messages.DIVIDER);
-            file.close();
-            return;
-        case "ERROR_DIVIDER":
-        case "ERROR":
-        case "EXCEPTION":
-            file.open("a");
-            file.write(write.Messages.EXCEPTION_DIVIDER);
-            file.close();
-            return;
-        default:
-            break;
-    };
-    var lines = []
-    if(arguments.length>0){
-        for(var i = 1; i<arguments.length; i++){
-        var line = Array.prototype.join.call(arguments[i], " ");
-        lines.push("          \t        \t"+line+"\n");
-        };
+function scope() {
+    if (typeof this.__filename != "undefined") {
+        return this.__filename.split(".")[0].split("/").slice(-2).reverse().join("@");
+    } else if (this === aboutJS) {
+        return "@aboutJS"
+    } else if (this === $.global) {
+        return "@engine"
+    } else {
+        return "DEBUG"
     }
-    
-   
-    if(!(file.exists)){
-        file.open("w");
-        file.write(write.Messages.HEADER);
-        file.close();
-    }
-
-    file.open("a");
-    var logmsg = write.Messages.DATE() +"\t"+ Array.prototype.join.call(arguments[0], " ") +"\t"+ ((typeof __filepath == "undefined") ? "DEBUGGER" : (__filepath.match(/(\/[ \w]+){2}\..+$/g))) +"\t"+ write.Messages.USER() + ((lines!==[]) ? "\n" + lines.join("") : "");
-    file.writeln(logmsg);
-    file.close();
-    return $.writeln(logmsg);
 };
 
-function _write(file, mode, sysMsg){
-    file.open(mode);
-    file.writeln(sysMsg);
-    file.close();
-}
-
-
-var _date = function(){
-    var D,Y,M,d,h,m,s,ms;
+var date = function () {
+    var D, Y, M, d, h, m, s, ms;
     D = new Date();
     Y = D.getFullYear();
-    M = D.getMonth()+1;
+    M = D.getMonth() + 1;
     d = D.getDate();
     h = D.getHours();
     m = D.getMinutes();
     s = D.getSeconds();
     ms = D.getMilliseconds();
-    (s<10) ? s="0"+s.toString() : s=s;
-    var result = [Y,M,d].join("/") + "\t" + [h,m,s].join(":") + "." + ms.toString();
+    (s < 10) ? s = "0" + s.toString() : s = s;
+    var result = [Y, M, d].join("/") + " " + [h, m, s].join(":") + "." + ms.toString();
     return result
 };
 
-var _user = function(){
-    if(aboutJS.config === undefined){
-        return "SYSTEM";
-    };
-    return aboutJS.config.user.name;
+function Log() {
+    this.echo = false;
+    this.messages = [];
+    this.length = this.messages.length;
 };
 
-var _script = function(){
-    try {
-        var s = app.activeScript.parent.name + "/" + app.activeScript.name;
-    } catch (error) {
-        var s = "DEVELOPMENT";
-    };
-    return s;
+Log.prototype = new Object.EMPTY();
+Log.prototype.toString = function () { return "Log: " + this.length + " entries." };
+Log.prototype.w = function(){
+    var args = Array.prototype.slice.apply(arguments);
+    var msg = args.join(" ").replace(/  /gm, " ");
+    var output = date() + " ["+scope()+"] > " + msg;
+    this.length = this.messages.push(output);
+    if(this.echo){
+        $.writeln(output);
+    }
+};
+Log.prototype.e = function(){
+    var args = Array.prototype.slice.apply(arguments);
+    var msg = args.join(" ").replace(/  /gm, " ");
+    var output = date() + " ["+scope()+"] > " + msg;
+    this.length = this.messages.push("[ERROR]: "+output);
+    if(this.echo){
+        throw Error(output);
+    }
+};
+Log.prototype.print = function(n){
+    n = 0 || n;
+    var cut = this.messages.slice(-n);
+    return $.writeln(cut.join("\n"));
+}
+Log.prototype.save = function(){
+    var filename = __local+"/"+date().split(" ")[0].replace(/\//gm, "-")+"_aboutJS-log.txt"
+    var logfile = File(filename);
+    logfile.open("w");
+    logfile.write(this.messages.join("\n"));
+    var state = logfile.close();
+    return state;
 }
 
-
-
-var Message = {
-    HEADER : "DATA\tGODZINA\tKOMUNIKAT\tSKRYPT\tUZYTKOWNIK\n",
-    USER : _user,
-    EXCEPTION_DIVIDER : "==============================[ ERROR ]==============================[ ERROR ]==============================[ ERROR ]==============================",
-    DIVIDER : "===================================================================================================================================================",
-    SCRIPT : _script,
-    DATE : _date,
-    SYSTEMSTARTED : "System started.",
-    DOCUMENT_OPENED : "Document opened: ",
-    DOCUMENT_CLOSED : "Document closed: "
-};
-Message.__proto__ = null;
-Message.toString = function(){
-    return "Log messages enumerators";
-};
-
-write.Messages = Message;
-
-module.exports.write = write;
-//module.exports.Message = Message;
-
+module.exports = Log;
