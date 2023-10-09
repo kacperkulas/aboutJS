@@ -27,7 +27,7 @@ function StructureConstructor(reference, modulefile){
 
     var asgn = require.local(modulefile);
     Object.assign(this, asgn);
-
+    
 
 }
 
@@ -49,13 +49,4 @@ Structure.prototype.update = function(){
 
 }
 
-function getContents(item){
-    var items contents;
-    if(item !== selection.firstItem){
-        app.select.call(item);
-    }
-    switch (true){
-        case item instanceof Group:
-            itemsselection.items.
-    }
-}
+
