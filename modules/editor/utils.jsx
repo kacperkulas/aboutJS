@@ -231,7 +231,7 @@ function _showUI(selected) {
 function _setFrameContents(frame, content) {
     var point = _determineInsertionPoint(frame);
     if(!!point==true){
-        return point.contents = content;
+        return point.contents = String(content);
     }else{
         return false
     }

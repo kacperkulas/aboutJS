@@ -13,10 +13,7 @@ var spacesScaleLimit = 60;
 function identify(item){
     if(
         item instanceof Group &&
-        item.name == "piktogramPrzyZakupie" &&
-        item.pageItems.itemByName("warunek").isValid == true &&
-        item.pageItems.itemByName("jednostka").isValid == true &&
-        item.pageItems.itemByName("cena").isValid == true
+        item.name == "piktogramPZ" 
     ){
         return true
     }else{
@@ -25,27 +22,29 @@ function identify(item){
 };
 
 function input(content){
-    var warunek = content[0].toLowerCase().replace("przy zakupie", "");
-    var jednostka = content[2].toLowerCase().replace("zł", "").replace("/", "");
-    var cena = content[1].toLowerCase().slice(0, content[1].indexOf("\uFFFC")-1) + (jednostka == "") ? "" : " " + jednostka;
-    return [warunek, cena].join("\r");
+    var warunek = content[0].toLowerCase().replace("przy zakupie ", "").replace("min. ", "/");
+    var jednostka = content[2].toLowerCase().replace("zł/", "").replace("szt.", "");
+    var cena = content[1]
+    return [warunek, cena+" "+jednostka].join("\r");
 }
 
 function output(content){
-    var array = content.lines();
-    var warunek = "przy zakupie " + array[0].replace("/", "min.").toUpperCase();
-    var jednostka = "cena netto/" + array[1].split(" ").pop();
-    if(jednostka == "cena netto/"){jednostka = jednostka.replace("/", "").toUpperCase()}else{jednostka = jednostka.toUpperCase()};
-    var cena = array[1].split(" ").shift();
-    return [warunek, jednostka, cena];
+    var data = content.lines();
+    var warunek = "przy zakupie "+data[0].replace("/", "min. ");
+    var cena = data[1].split(" ");
+
+    var jednostka = (cena.length>1) ? "zł/" + cena.pop() : "zł/szt.";
+    cena = (cena.length>1) ? cena[0] : cena;
+
+    return [warunek.toUpperCase(), cena, jednostka.toUpperCase()];
 }
 
 function getter(item){
-  var w = item.allPageItems.whose({name: "warunek"})[0];
-  var c = item.allPageItems.whose({name: "cena"})[0]
-  var j = c.allPageItems[0];
-  $.writeln(w)
-  return input([w.contents, c.contents, j.contents])
+  var w = item.pageItems.itemByName("warunek");
+  var c = item.pageItems.itemByName("cena");
+  var j = c.pageItems.itemByName("jednostka");
+  //$.writeln(w)
+  return [w.contents, c.contents, j.contents]
 };
 
 function setter(item, content){
