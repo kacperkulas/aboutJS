@@ -1,11 +1,11 @@
 //@targetengine "aboutJS";
 
-var __local = (function(){
-    var env = (File.fs=="Windows") ? $.getenv("USERPROFILE") : $.getenv("HOME");
-    var val = (File.fs=="Windows") ? "/"+env.charAt(0).toLowerCase()+env.substring(1).replace(/\:/g, "").replace(/\\/g, "/")+"/Documents/aboutJS" : $.getenv("HOME")+"/Documents/aboutJS";
+var __local = (function () {
+    var env = (File.fs == "Windows") ? $.getenv("USERPROFILE") : $.getenv("HOME");
+    var val = (File.fs == "Windows") ? "/" + env.charAt(0).toLowerCase() + env.substring(1).replace(/\:/g, "").replace(/\\/g, "/") + "/Documents/aboutJS" : $.getenv("HOME") + "/Documents/aboutJS";
     return val
 }());
-var __root = File(__local+"/root").resolve().fullName;
+var __root = File(__local + "/root").resolve().fullName;
 
 /////////////////////////////////////////////   ARRAY   //////////////////////////////////////////////////////
 Array.prototype.map = function (callback, thisArg) {
@@ -77,24 +77,14 @@ Array.prototype.flatten = function () {
     }
     return ret;
 }
-Array.prototype.get = function (key, flag) {
-    if (key instanceof String == false) {
-        return undefined;
-    };
-    var result = [];
-    var test = Object.assign(new Array, this);
-    for (var i = 0; i < test.length; i++) {
-        result.push(Object.prototype.getValue.call(test[i], key));
-    };
-    if (flag == true) {
-        for (var i = result.length - 1; i >= 0; i--) {
-            if (result[i] == null) {
-                result = result.remove(i);
-            }
+Array.prototype.get = function (key) {
+    return this.map(function (e) {
+        if (Object.prototype.hasOwnProperty.call(e, key) == true) {
+            return e[key];
+        } else {
+            return null
         }
-    }
-    $.writeln(test, "\n\n", result);
-    return result
+    })
 }
 Array.prototype.firstItem = function () {
     return this[0];
@@ -432,7 +422,7 @@ require.main = function (id, mode) {
     //module.log.msg(module.toString(), "> Module required as", module.type, "module. Assigned index:", (module.index || "none."));
 
     if (module.type == "local") {
-        return module;
+        return module.exports;
     }
 
     if (typeof module.exports == "undefined" && module.type == "core") {
