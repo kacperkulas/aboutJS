@@ -1,3 +1,5 @@
+var defaults = require.local("ui2/defaults.jsx");
+
 function dialog(){
     this.window = new Window("dialog", "aboutJS PageItem Editor");
     this.window.orientation = "column";
@@ -13,64 +15,101 @@ function dialog(){
     this.ready = true;
 }   
 
-function group() {
-    var controlsGroup = this.container.add("group", undefined, { name: "Group" + this.container.children.length });
+function controlsgroup(parent) {
+    var target = parent || this.container;
+    var controlsGroup = target.add("group", undefined, { name: "Group" + this.groups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
     controlsGroup.spacing = 10;
     controlsGroup.margins = 0;
+    this.groups.push(controlsGroup);
+    return controlsGroup;
 };
 
-function label(text, height) {
-    var group = this.container.children[this.container.children.length-1];
+function namedgroup(name){
+    var namedGroup = this.container.add("panel", undefined, name);
+    namedGroup.orientation = "column";
+    namedGroup.alignChildren = ["left", "top"];
+    namedGroup.spacing = 10;
+    namedGroup.margins = 0;
+    namedGroup.text = name;
+    return namedGroup;
+}
+
+function label(text, parent) {
+    var group = parent || this.groups.lastItem();
     var _n = (typeof group["label"] != "undefined") ? "control" : "label";
     var label = group.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
-    label.preferredSize.width = 70;
-    label.preferredSize.height = height || 30;
+    label.preferredSize.width = defaults.labelWidth;
+    label.preferredSize.height = defaults.lineHeight
     label.justify = "center";
-    label.alignment = ["left", "fill"];
+    label.alignment = ["left", "center"];
     return label;
 };
 
-function singleET(text) {
-    var group = this.container.children[this.container.children.length-1];
+function singleET(text, parent) {
+    var group = parent || this.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: false}}');
     control.text = text;
-    control.preferredSize.width = 250
-    control.preferredSize.height = 30;
+    control.preferredSize.width = defaults.controlWidth;
+    control.preferredSize.height = defaults.lineHeight;
     control.alignment = ["left", "fill"];
     return control;
 };
 
-function multiET(text) {
-    var group = this.container.children[this.container.children.length-1];
+function multiET(text, parent) {
+    var group = parent || this.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: true}}');
     control.text = text;
-    control.preferredSize.width = 250
-    control.preferredSize.height = 30 * text.lines().length;
+    control.preferredSize.width = defaults.controlWidth;
+    control.preferredSize.height = defaults.lineHeight * text.lines().length;
     control.alignment = ["left", "fill"];
     return control;
 };
 
-function controls(type, lbl, text){
-    var target = this;
-    group.call(target);
-    label.call(target, lbl);
+function controls(type, lbl, txt, pnt){
+    var state = this.groups.length;
+    var grp = groupByText(pnt);
+    if(grp == null){
+        if(typeof pnt == "undefined"){
+            grp = controlsgroup()
+        }else{
+            var h = namedgroup(pnt);
+            grp = controlsgroup(h);
+        }
+    }
     switch(type){
         case "singleline":
-        case "single":
-        case "sl":
-            singleET.call(target, text);
+            label(lbl, grp);
+            singleET(txt, grp);
             break;
         case "multiline":
-        case "multi":
-        case "ml":
-            multiET.call(target, text);
+            label(lbl, grp);
+            multiET(txt, grp);
             break;
     }
-
+    if(grp.label instanceof StaticText && grp.control instanceof EditText && this.groups.length > state){
+        return true
+    }else{
+        return false
+    }
 }
+
+function groupByText(name){
+    if(typeof name == "undefined"){
+        return null
+    }
+    var texts = this.groups.get("text");
+    var index = texts.lastIndexOf(name);
+    if(index == -1){
+        return null
+    }else{
+        return this.groups[index]
+    }
+}
+
+
 
 module.exports.dialog = dialog;
 module.exports.controls = controls;

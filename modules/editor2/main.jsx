@@ -21,7 +21,8 @@ Editor.run = function(){
             return
         };
         e.ui.text = e.get.call(items[i]);
-        Editor.ui.add(e.ui.element, e.ui.label, e.ui.text);
+        e.ui.parent = parent(items[i]);
+        Editor.ui.add(e.ui.type, e.ui.label, e.ui.text, e.ui.parent);
     });
 
     Editor.ui.show();
@@ -36,6 +37,17 @@ Editor.run = function(){
 
     return true;
 }
+
+function parent(item){
+    var pnt = item.parent;
+    if(pnt instanceof Spread){
+        return undefined
+    }
+    if(typeof pnt.name == "undefined"){
+        return pnt.constructor.name+"["+pnt.id+"]";
+    }
+    return pnt.name+"["+pnt.id+"]";
+};
 
 module.exports = Editor;
 

@@ -66,6 +66,16 @@ Array.prototype.indexOf = function (element) {
     };
     return -1;
 };
+Array.prototype.lastIndexOf = function(element){
+    var copy = this.slice();
+    copy.reverse();
+    var i = copy.indexOf(element);
+    if(i == -1){
+        return -1
+    }else{
+        return (this.length - 1) - i;
+    }
+}
 Array.prototype.flatten = function () {
     var ret = [];
     for (var i = 0; i < this.length; i++) {
