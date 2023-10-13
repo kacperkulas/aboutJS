@@ -4,21 +4,18 @@ function windowCB(){
         if(instance.ready == false){
            return instance.window.close();
         }
-        instance.container.children[0].controls.active = true;
+        instance.groups[0].control.active = true;
     }
-    instance.window.onClose = function(){
-        var chcount = instance.container.children.length
-        var arr = new Array(chcount);
-        arr.forEach(function(e,i){
-            instance.results.push(instance.container.children[i].control.text);
-        })
-    }
+    // instance.window.onClose = function(){
+    //     instance.groups.forEach(function(g){
+    //         instance.results.push(g.control.text)
+    //     })
+    // }
 };
 
 function lastcontrolCB(){
     var instance = this;
-    var count = instance.container.children.length-1
-    instance.container.children[count].control.onDeactivate = function(){
+    instance.groups.lastItem().control.onDeactivate = function(){
         instance.window.close();
     }
 }

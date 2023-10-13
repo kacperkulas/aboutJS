@@ -6,48 +6,67 @@ function Editor(){
 };
 
 Editor.run = function(){
+    var references = [], processes = [];
     Editor.ui = new UIComponent();
-    var names = selection.items.get("name");
-    var items = selection.items.slice(0);
-    var processes = names.map(function(e,i){
+    selection.items.forEach(function(item){
+        var process;
+
         try{
-            return require.local("editor2/pageitems/"+e+".jsx");
+            process = require.local("editor2/pageitems/"+item.name+".jsx");
         }catch(err){
-            return null
+            if(err.message.split(":")[0]=="ResolveError"){
+                return
+            }else{
+                throw err
+            }
         }
-    })
-    processes.forEach(function(e,i){
-        if(e == null){
-            return
-        };
-        e.ui.text = e.get.call(items[i]);
-        e.ui.parent = parent(items[i]);
-        Editor.ui.add(e.ui.type, e.ui.label, e.ui.text, e.ui.parent);
+        if(process.ui.type != "custom"){
+            process.ui.text = process.get.call(item);
+        }
+        process.ui.parent = parent(item);
+        Editor.ui.add(process.ui.type, process.ui.label, process.ui.text, process.ui.parent);
+        references.push(item);
+        processes.push(process);
     });
 
-    Editor.ui.show();
-    var newValues = Editor.ui.results;
-
-    newValues.forEach(function(e,i){
-        if(processes[i]==null){
-            return
-        }
-        processes[i].set.call(items[i], e);
-    });
-
-    return true;
+    var results = Editor.ui.show();
+    results.forEach(function(result, index){
+        app.doScript(function(){processes[index].set.call(references[index], result);}, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, "aboutJS Editor: "+references[index].name);
+    })    
 }
 
 function parent(item){
     var pnt = item.parent;
     if(pnt instanceof Spread){
-        return undefined
+        return null
     }
-    if(typeof pnt.name == "undefined"){
+    if((!!pnt.name)==false){
         return pnt.constructor.name+"["+pnt.id+"]";
+    }else{
+        return pnt.name+"["+pnt.id+"]";
     }
-    return pnt.name+"["+pnt.id+"]";
 };
+
+function recursiveParent(item){
+    var array = new Array(2);
+    var parnt = item.parent;
+    var current = item;
+    array.forEach(function(e,i,t){
+        if(parnt instanceof Spread){
+            return;
+        }else{
+            t.push(1);
+            current = parnt;
+            parnt = current.parent || current.parentTextFrames[0];
+            return;
+        }
+    })
+    if((!!current.name)==false){
+        return current.constructor.name+"["+current.id+"]";
+    }else{
+        return current.name+"["+current.id+"]";
+    }
+}
 
 module.exports = Editor;
 

@@ -1,11 +1,9 @@
 function UIComponent(type) {
     this.type = type || "dialog";
-    this.window = undefined;
-    this.container = undefined;
+    UIComponent.constructors[this.type].call(this);
     this.groups = [];
-    this.ready = false;
     this.data = [];
-    this.results = [];
+    //this.results = [];
 
 };
 
@@ -13,6 +11,7 @@ UIComponent.constructors = require.local("ui2/constructors.jsx");
 UIComponent.callbacks = require.local("ui2/callbacks.jsx");
 
 UIComponent.prototype = new Object.EMPTY("UI Component");
+
 UIComponent.prototype.add = function (type, label, text, parent) {
     var str = [type, ": ", label].join("");
     var dataObject = new Object.EMPTY(str);
@@ -20,36 +19,34 @@ UIComponent.prototype.add = function (type, label, text, parent) {
     dataObject.label = label;
     dataObject.text = text;
     dataObject.parent = parent;
-    return this.data.push(dataObject);
+    this.data.push(dataObject);
+    UIComponent.constructors.controls.call(this, type, label, text, parent);
+    if(this.data.length == this.groups.length){
+        return true
+    }else{
+        return false
+    }
+
 };
 UIComponent.prototype.show = function () {
-    var self = this;
-    this.init();
-    var code = this.window.show();
-    // var count = this.container.children.length - 1
-    // var arr = Array(count);
-    // this.results = arr.map(function (e, i) {
-    //     var cg = "Group" + i;
-    //     return self.container[cg].control.text;
-    // })
+    this.container.text = itemsCount.call(this);
+    UIComponent.callbacks.initCallbacks.call(this);
+    this.window.show();
+    this.results = this.groups.map(function(e){
+        return e.control.text
+    });
     this.window = null;
     return this.results;
 }
 
-UIComponent.prototype.init = function () {
-    var self = this;
-    this.window = undefined;
-    this.results = [];
-    this.container = undefined;
-    this.ready = false;
-    UIComponent.constructors[this.type].call(this);
-    this.data.forEach(function (e) {
-        UIComponent.constructors.controls.call(self, e.type, e.label, e.text, e.parent);
-    })
-    this.container.text = this.data.length + (this.data.length == 1) ? " PageItem:" : " PageItems:";
-    UIComponent.callbacks.initCallbacks.call(this);
+function itemsCount(){
+    var gl = this.groups.length;
+    if(gl == 1){
+        return "1 PageItem: "
+    }else{
+        return gl + " PageItems: "
+    }
 }
-
 
 module.exports.UIComponent = UIComponent;
 

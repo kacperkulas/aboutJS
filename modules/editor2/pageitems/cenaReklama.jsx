@@ -1,5 +1,5 @@
 function get() {
-    var data = this.contents.replace(/BRUTTO\/|BRUTTO/i, "").replace("od ", "/").replace("\r", " ").replace(/ $/, "").toLowerCase();
+    var data = this.contents.replace(/BRUTTO\/|BRUTTO/gi, "").replace("od ", "/").replace("\r", " ").replace(/ $/m, "").toLowerCase();
     return data;
 }
 
@@ -16,7 +16,7 @@ function set(content) {
         case 2:
             if (_isUnit(cena[1]) == true) {
                 netto = cena[0];
-                brutto = cena[0].remove("/");
+                brutto = cena[0].replace("/", "");
                 jednostka = cena[1];
             } else {
                 netto = cena[0];
@@ -30,7 +30,7 @@ function set(content) {
                 jednostka = cena[0];
             } else {
                 netto = cena[0];
-                brutto = cena[0].remove("/");
+                brutto = cena[0].replace("/", "");
             }
             break;
         default:
@@ -56,7 +56,7 @@ function set(content) {
 
 var ui = new Object.EMPTY("UI Component - cenaReklama");
 ui.label = "Cena(r)"
-ui.element = "singleline"
+ui.type = "singleline"
 ///////////////////////////////
 module.exports.get = get;
 module.exports.set = set;

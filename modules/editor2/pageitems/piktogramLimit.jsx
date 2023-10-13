@@ -7,7 +7,7 @@ function set(contents){
 };
 
 var ui = new Object.EMPTY("UI Data");
-ui.element = "singleline";
+ui.type = "singleline";
 ui.label = "Limit";
 
 module.exports.get = get;

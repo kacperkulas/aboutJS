@@ -1,6 +1,6 @@
 var defaults = require.local("ui2/defaults.jsx");
 
-function dialog(){
+function dialog() {
     this.window = new Window("dialog", "aboutJS PageItem Editor");
     this.window.orientation = "column";
     this.window.alignChildren = ["left", "top"];
@@ -11,45 +11,49 @@ function dialog(){
     this.container.alignChildren = ["left", "top"];
     this.container.spacing = 10;
     this.container.margins = 10;
+    this.container.items = [];
 
     this.ready = true;
-}   
+}
 
-function controlsgroup(parent) {
-    var target = parent || this.container;
-    var controlsGroup = target.add("group", undefined, { name: "Group" + this.groups.length });
+function group(parent) {
+    var controlsGroup = parent.add("group", undefined, { name: "Group" + this.groups.length });
     controlsGroup.orientation = "row";
     controlsGroup.alignChildren = ["left", "center"];
-    controlsGroup.spacing = 10;
-    controlsGroup.margins = 0;
+    controlsGroup.spacing = 5;
+    controlsGroup.margins = 5;
     this.groups.push(controlsGroup);
+    // if(target == this.container){
+    //     this.container.items.push(controlsGroup);
+    // }
     return controlsGroup;
 };
 
-function namedgroup(name){
-    var namedGroup = this.container.add("panel", undefined, name);
+function namedgroup(name) {
+    var namedGroup = this.container.add("panel", undefined, undefined, { name: "namedGroup" + this.container.items.length });
     namedGroup.orientation = "column";
-    namedGroup.alignChildren = ["left", "top"];
-    namedGroup.spacing = 10;
-    namedGroup.margins = 0;
+    namedGroup.alignChildren = ["left", "fill"];
+    namedGroup.spacing = 0;
+    namedGroup.margins = 10;
     namedGroup.text = name;
+    this.container.items.push(namedGroup);
     return namedGroup;
 }
 
-function label(text, parent) {
-    var group = parent || this.groups.lastItem();
+function label(text) {
+    var group = this.groups.lastItem();
     var _n = (typeof group["label"] != "undefined") ? "control" : "label";
     var label = group.add("statictext", undefined, undefined, { name: _n, multiline: true });
     label.text = text;
     label.preferredSize.width = defaults.labelWidth;
     label.preferredSize.height = defaults.lineHeight
     label.justify = "center";
-    label.alignment = ["left", "center"];
+    label.alignment = ["fill", "center"];
     return label;
 };
 
-function singleET(text, parent) {
-    var group = parent || this.groups.lastItem();
+function singleET(text) {
+    var group = this.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: false}}');
     control.text = text;
     control.preferredSize.width = defaults.controlWidth;
@@ -58,54 +62,59 @@ function singleET(text, parent) {
     return control;
 };
 
-function multiET(text, parent) {
-    var group = parent || this.groups.lastItem();
+function multiET(text) {
+    var group = this.groups.lastItem();
     var control = group.add('edittext {properties: {name: "control", multiline: true}}');
     control.text = text;
     control.preferredSize.width = defaults.controlWidth;
-    control.preferredSize.height = defaults.lineHeight * text.lines().length;
+    control.preferredSize.height = defaults.lineHeight * (text.lines().length);
     control.alignment = ["left", "fill"];
     return control;
 };
 
-function controls(type, lbl, txt, pnt){
-    var state = this.groups.length;
-    var grp = groupByText(pnt);
-    if(grp == null){
-        if(typeof pnt == "undefined"){
-            grp = controlsgroup()
-        }else{
-            var h = namedgroup(pnt);
-            grp = controlsgroup(h);
-        }
+function customcontrols(func){
+    if(!(func instanceof Function)){
+        throw Error("TypeError: Custom UIComponent controls not an instance of Function.")
     }
-    switch(type){
+    return func.call(this.groups.lastItem());
+}
+
+function controls(type, lbl, txt, pnt) {
+    var _g, _n;
+    if ((!!pnt) == true) {
+        _n = getNamedGroup.call(this, pnt);
+        if(_n==null){
+            _n = namedgroup.call(this, pnt);
+        }
+        _g = group.call(this, _n);
+    } else {
+        _g = group.call(this, this.container);
+    }
+    switch (type) {
         case "singleline":
-            label(lbl, grp);
-            singleET(txt, grp);
+            label.call(this, lbl);
+            singleET.call(this, txt);
             break;
         case "multiline":
-            label(lbl, grp);
-            multiET(txt, grp);
+            label.call(this, lbl);
+            multiET.call(this, txt);
             break;
-    }
-    if(grp.label instanceof StaticText && grp.control instanceof EditText && this.groups.length > state){
-        return true
-    }else{
-        return false
+        case "custom":
+            customcontrols.call(this, txt);
+            break;
     }
 }
 
-function groupByText(name){
-    if(typeof name == "undefined"){
+function getNamedGroup(name) {
+    if (typeof name == "undefined") {
         return null
     }
-    var texts = this.groups.get("text");
+    var texts = this.container.items.get("text");
     var index = texts.lastIndexOf(name);
-    if(index == -1){
+    if (index == -1) {
         return null
-    }else{
-        return this.groups[index]
+    } else {
+        return this.container.items[index]
     }
 }
 
