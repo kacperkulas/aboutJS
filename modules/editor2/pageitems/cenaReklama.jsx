@@ -39,7 +39,7 @@ function set(content) {
             break
     }
 
-    calculated = [netto.replace("/", "od "),"\r",brutto," ",["BRUTTO", jednostka].nonEmpty().join("/").toUpperCase()].join("");
+    calculated = [netto.replace("/", "od "),"\r",brutto," ",["BRUTTO", jednostka].nonEmpty().join("/").toUpperCase()].join("").replace(".", ",");
 
     if(calculated != this.contents){
         this.contents = calculated;
