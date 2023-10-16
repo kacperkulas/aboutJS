@@ -29,7 +29,22 @@
     {
         "type": "extendscript-debug",
         "request": "attach",
-        "name": "Attach to Indesign (aboutJS)",
+        "name": "Attach to Indesign 19 (aboutJS)",
+        "engineName": "aboutJS",
+        "hostAppSpecifier": "indesign-19.064",
+        "suppressMultipleSessionWarning": true,
+        "presentation": {
+            "hidden": false,
+            "group": "aboutJS DEBUGGING",
+            "order": 1
+        },
+        "internalConsoleOptions": "openOnSessionStart",
+        
+    },
+    {
+        "type": "extendscript-debug",
+        "request": "attach",
+        "name": "Attach to Indesign 18 (aboutJS)",
         "engineName": "aboutJS",
         "hostAppSpecifier": "indesign-18.064",
         "suppressMultipleSessionWarning": true,

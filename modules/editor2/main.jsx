@@ -5,6 +5,8 @@ function Editor(){
 
 };
 
+Editor.selection = new Object.EMPTY("Editor Selection Utilities")
+
 Editor.run = function(){
     var references = [], processes = [];
     Editor.ui = new UIComponent();
@@ -21,10 +23,10 @@ Editor.run = function(){
             }
         }
         if(process.ui.type != "custom"){
-            process.ui.text = process.get.call(item);
+            process.ui.content = process.get.call(item);
         }
         process.ui.parent = parent(item);
-        Editor.ui.add(process.ui.type, process.ui.label, process.ui.text, process.ui.parent);
+        Editor.ui.add(process.ui.type, process.ui.label, process.ui.content, process.ui.parent);
         references.push(item);
         processes.push(process);
     });
@@ -48,24 +50,26 @@ function parent(item){
 };
 
 function recursiveParent(item){
-    var array = new Array(2);
-    var parnt = item.parent;
-    var current = item;
-    array.forEach(function(e,i,t){
-        if(parnt instanceof Spread){
-            return;
+    var flag = false;
+    var result = item;
+  function itemParent(thisarg){
+    if(Object.prototype.hasOwnProperty.call(thisarg, "parent")){
+        if(thisarg.parent instanceof (Spread || Page || Document || Application)){
+            flag = true;
+            return thisarg
+        }else if(thisarg.parent instanceof Character){
+            return itemParent(thisarg.parent.parentTextFrames[0]);
         }else{
-            t.push(1);
-            current = parnt;
-            parnt = current.parent || current.parentTextFrames[0];
-            return;
+            return itemParent(thisarg.parent);
         }
-    })
-    if((!!current.name)==false){
-        return current.constructor.name+"["+current.id+"]";
-    }else{
-        return current.name+"["+current.id+"]";
+      }
     }
+    var counter = 0;
+    while(flag==false || counter < 64){
+        result = itemParent(result);
+    }
+    return result;
+
 }
 
 module.exports = Editor;
