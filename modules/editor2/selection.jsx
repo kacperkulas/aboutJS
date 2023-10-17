@@ -1,8 +1,9 @@
 //Nie mylić z modułem selection! To narzędzie jest wyłącznie dla potrzeb modułu editor!
 
 //add listeners
-if([app.eventListeners.everyItem().handler].flatten().includes(this.update) == false){
-    app.addEventListener(Event.AFTER_SELECTION_CHANGED, this.update);
+if(app.eventListeners.itemByName("editorselection").isValid == false){
+    var listener = app.addEventListener(Event.AFTER_SELECTION_CHANGED, update);
+    listener.name = "editorselection"
 }
 
 module.exports.toString = function () {
@@ -13,7 +14,7 @@ module.exports.valueOf = function () {
     return exports.main
 }
 
-module.exports.update = function () {
+function update() {
     module.exports.main = [app.selection].flatten();
     module.exports.pageitems = exports.main.map(function (e) { return e.pageItems.everyItem().getElements() });
     module.exports.allpageitems = exports.main.get("allPageItems") || module.exports.pageitems;
