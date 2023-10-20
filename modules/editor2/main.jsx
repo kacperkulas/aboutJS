@@ -1,16 +1,16 @@
-var selection = require("selection");
+//var selection = require("selection");
 var UIComponent = require("ui2").UIComponent;
 
 function Editor(){
 
 };
 
-Editor.selection = new Object.EMPTY("Editor Selection Utilities")
+Editor.selection = require.local("selection/editor.jsx")
 
 Editor.run = function(){
     var references = [], processes = [];
     Editor.ui = new UIComponent();
-    selection.items.forEach(function(item){
+    Editor.selection.main.forEach(function(item){
         var process;
 
         try{
