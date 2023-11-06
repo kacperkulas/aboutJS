@@ -1,75 +1,92 @@
 //var selection = require("selection");
 var UIComponent = require("ui2").UIComponent;
 
-function Editor(){
+function Editor() {
 
 };
 
-Editor.selection = require.local("selection/editor.jsx")
+Editor.run = function () {
 
-Editor.run = function(){
-    var references = [], processes = [];
     Editor.ui = new UIComponent();
-    Editor.selection.main.forEach(function(item){
-        var process;
-
-        try{
-            process = require.local("editor2/pageitems/"+item.name+".jsx");
-        }catch(err){
-            if(err.message.split(":")[0]=="ResolveError"){
-                return
-            }else{
-                throw err
-            }
-        }
-        if(process.ui.type != "custom"){
-            process.ui.content = process.get.call(item);
-        }
-        process.ui.parent = parent(item);
-        Editor.ui.add(process.ui.type, process.ui.label, process.ui.content, process.ui.parent);
-        references.push(item);
-        processes.push(process);
-    });
-
-    var results = Editor.ui.show();
-    results.forEach(function(result, index){
-        app.doScript(function(){processes[index].set.call(references[index], result);}, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, "aboutJS Editor: "+references[index].name);
-    })    
+    var queuedItems = getSelectionEditables();
+    if (queuedItems.length > 0) {
+        queuedItems.forEach(function (item) {
+            Editor.ui.add(item.type, item.label, item.text, item.parent);
+        });
+        var results = Editor.ui.show();
+        queuedItems.forEach(function (item, itemindex) {
+            var setter = function () { item.set(results[itemindex]) };
+            app.doScript(setter, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, "Edytowanie obiektu (aboutJS)");
+        });
+        return;
+    } else {
+        aboutJS.beep();
+        return;
+        //tu logika jak nie ma zaznaczonych elementów.
+    }
 }
 
-function parent(item){
-    var pnt = item.parent;
-    if(pnt instanceof Spread){
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+function getSelectionEditables() {
+    var selection = [];
+    var parents = [app.selection].flatten();
+    parents.forEach(function (parent) {
+        var parentGroup = nameOf(parent);
+        if (parent.allPageItems.length == 0) {
+            selection.push(processPageItem(parent, parentGroup));
+        } else {
+            var apgi = [processPageItem(parent, parentGroup), parent.allPageItems.map(function (pageitem) {
+                return processPageItem(pageitem, parentGroup);
+            })];
+            selection.push(apgi);
+        }
+    });
+    return selection.flatten().nonEmpty().unique();
+}
+
+function nameOf(item) {
+    return ((!!(item.name) == true) ? item.name : item.constructor.name) + "[" + item.id + "]";
+}
+
+function processPageItem(item, parent) {
+    var dataChunk = new Object.EMPTY("Editor QueuedItem: " + item);
+    var process, qName;
+    var alias = getItemAlias(item.name);
+
+    if(alias == null){
+        qName = item.name;
+    }else{
+        qName = alias;
+    }
+
+    try {
+        process = require.local("editor2/pageitems/" + qName + ".jsx");
+    } catch (err) {
+        if (err.message.split(":")[0] == "ResolveError") {
+            return null
+        } else {
+            throw err
+        }
+    }
+    dataChunk.process = process;
+    dataChunk.reference = item;
+    dataChunk.parent = parent;
+    dataChunk.label = process.ui.label;
+    dataChunk.text = process.get.call(item);
+    dataChunk.type = process.ui.type;
+    dataChunk.set = function (content) { return this.process.set.call(this.reference, content) };
+    //alert(Object.data(dataChunk));
+    return dataChunk;
+}
+
+function getItemAlias(name) {
+    var aliases = require("editor2/aliases.json");
+    if (aliases.hasOwnProperty(name)) {
+        return aliases[name];
+    } else {
         return null
     }
-    if((!!pnt.name)==false){
-        return pnt.constructor.name+"["+pnt.id+"]";
-    }else{
-        return pnt.name+"["+pnt.id+"]";
-    }
-};
-
-function recursiveParent(item){
-    var flag = false;
-    var result = item;
-  function itemParent(thisarg){
-    if(Object.prototype.hasOwnProperty.call(thisarg, "parent")){
-        if(thisarg.parent instanceof (Spread || Page || Document || Application)){
-            flag = true;
-            return thisarg
-        }else if(thisarg.parent instanceof Character){
-            return itemParent(thisarg.parent.parentTextFrames[0]);
-        }else{
-            return itemParent(thisarg.parent);
-        }
-      }
-    }
-    var counter = 0;
-    while(flag==false || counter < 64){
-        result = itemParent(result);
-    }
-    return result;
-
 }
 
 module.exports = Editor;

@@ -66,13 +66,13 @@ Array.prototype.indexOf = function (element) {
     };
     return -1;
 };
-Array.prototype.lastIndexOf = function(element){
+Array.prototype.lastIndexOf = function (element) {
     var copy = this.slice();
     copy.reverse();
     var i = copy.indexOf(element);
-    if(i == -1){
+    if (i == -1) {
         return -1
-    }else{
+    } else {
         return (this.length - 1) - i;
     }
 }
@@ -401,6 +401,12 @@ require.main = function (id, mode) {
         throw Error("ResolveError: identifier \"" + id + "\" resolves to multiple require.paths:\n" + filename.join("\n") + "\nSpecify a valid, unique identifier.");
     }
     var file = File(filename);
+    if (filename.split(".").pop() == "json") {
+        file.open("r");
+        var fileContents = file.read();
+        file.close();
+        return JSON.parse(fileContents);
+    };
     if (filename.split(".").pop() != "jsx") {
         file.execute();
         return;
@@ -605,6 +611,7 @@ var aboutJS = new Object.EMPTY("aboutJS Framework Object");
 aboutJS.globals = "Module, require, JSON, log, __local, __root"
 aboutJS.modules = require.cache;
 aboutJS.log = new require("log");
+aboutJS.beep = function () { app.doScript("beep", ScriptLanguage.APPLESCRIPT_LANGUAGE); };
 var log = aboutJS.log;
 
 

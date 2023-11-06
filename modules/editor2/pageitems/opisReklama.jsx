@@ -4,9 +4,9 @@ function get(){
 
 function set(contents){
     var sanitized = contents.replace("]", "\nróżne rodzaje");
-    var gramatura = sanitized.match(/([0-9xw ,]+ [\w\S]+)(?!=\n\])/gmi)[0];
-    if(sanitized.lines().length == 2 && gramatura != null){
-        sanitized = sanitized.replace(gramatura, "\n"+gramatura.replace(/^ /, ""));
+    var gramatura = sanitized.match(/([0-9xw ,]+ [\w\S]+)(?!=\n\])/gmi);
+    if(sanitized.lines().length == 2 && gramatura instanceof Array){
+        sanitized = sanitized.replace(gramatura[0], "\n"+gramatura[0].replace(/^ /, ""));
     }
     this.contents = sanitized;
     this.recompose();
