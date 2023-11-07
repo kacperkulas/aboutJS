@@ -14,8 +14,12 @@ module.exports.set = function(content){
         var cena = content;
         var unit = unitString();
     }
+    if(this.characters.firstItem().contents == "\uFFFC"){
+        this.insertionPoints[0].contents = cena.replace(".", ",");
+    }else{
+        setFrameContent.call(this, cena.replace(".", ","));
+    }
     this.allPageItems[0].contents = unit.toUpperCase();
-    setFrameContent.call(this, cena.replace(".", ","));
 };
 
 module.exports.ui = new Object.EMPTY("UIComponent data");

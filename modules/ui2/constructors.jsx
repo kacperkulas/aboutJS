@@ -72,11 +72,22 @@ function multiET(text) {
     return control;
 };
 
-function customcontrols(func){
+function customcontrols(func, data, pnt){
     if(!(func instanceof Function)){
         throw Error("TypeError: Custom UIComponent controls not an instance of Function.")
     }
-    return func.call(this.groups.lastItem());
+    var _g, _n;
+    if ((!!pnt) == true) {
+        _n = getNamedGroup.call(this, pnt);
+        if(_n==null){
+            _n = namedgroup.call(this, pnt);
+        }
+        _g = group.call(this, _n);
+    } else {
+        _g = group.call(this, this.container);
+    }
+
+    return func.call(_g, data);
 }
 
 function controls(type, lbl, txt, pnt) {
@@ -99,9 +110,6 @@ function controls(type, lbl, txt, pnt) {
             label.call(this, lbl);
             multiET.call(this, txt);
             break;
-        case "custom":
-            customcontrols.call(this, txt);
-            break;
     }
 }
 
@@ -122,3 +130,4 @@ function getNamedGroup(name) {
 
 module.exports.dialog = dialog;
 module.exports.controls = controls;
+module.exports.customcontrols = customcontrols;

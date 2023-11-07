@@ -27,15 +27,16 @@ UIComponent.prototype.add = function (type, label, text, parent) {
         return false
     }
 };
-UIComponent.prototype.add.custom = function(customFnc, parent){
+
+UIComponent.prototype.addCustom = function(customFnc, data, parent){
     var str = "Custom UI Controls";
     var dataObject = new Object.EMPTY(str);
-    dataObject.type = customFnc;
-    dataObject.label = customFnc.label;
-    dataObject.text = customFnc.text;
+    dataObject.type = "custom";
+    dataObject.fnc = customFnc;
+    dataObject.data = data;
     dataObject.parent = parent;
     this.data.push(dataObject);
-    UIComponent.constructors.controls.call(this, "custom", undefined, customFnc, parent);
+    UIComponent.constructors.customcontrols.call(this, customFnc, data, parent);
     if(this.data.length == this.groups.length){
         return true
     }else{
@@ -43,14 +44,21 @@ UIComponent.prototype.add.custom = function(customFnc, parent){
     }
 }
 UIComponent.prototype.show = function () {
-    this.container.text = itemsCount.call(this);
-    UIComponent.callbacks.initCallbacks.call(this);
-    this.window.show();
-    this.results = this.groups.map(function(e){
-        return e.control.text
-    });
-    this.window = null;
-    return this.results;
+    if(this.data.length == 1 && this.data[0].type == "custom"){
+        this.window.show();
+        this.results = this.groups.lastItem().results.slice();
+        this.window = null;
+        return this.results;
+    }else{
+        this.container.text = itemsCount.call(this);
+        UIComponent.callbacks.initCallbacks.call(this);
+        this.window.show();
+        this.results = this.groups.map(function(e){
+            return e.control.text
+        });
+        this.window = null;
+        return this.results;
+    }
 }
 
 function itemsCount(){

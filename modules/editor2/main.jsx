@@ -5,13 +5,22 @@ function Editor() {
 
 };
 
-Editor.run = function () {
+Editor.run = function (overrideSelection) {
 
     Editor.ui = new UIComponent();
-    var queuedItems = getSelectionEditables();
+    
+    if (!!overrideSelection == false) {
+        var queuedItems = getSelectionEditables();
+    } else {
+        var queuedItems = [getProcess(overrideSelection)];
+    }
     if (queuedItems.length > 0) {
         queuedItems.forEach(function (item) {
-            Editor.ui.add(item.type, item.label, item.text, item.parent);
+            if (item.type == "custom") {
+                Editor.ui.addCustom(item.fnc, item.data, item.parent);
+            } else {
+                Editor.ui.add(item.type, item.label, item.text, item.parent);
+            }
         });
         var results = Editor.ui.show();
         queuedItems.forEach(function (item, itemindex) {
@@ -20,8 +29,13 @@ Editor.run = function () {
         });
         return;
     } else {
-        aboutJS.beep();
-        return;
+        switch (true) {
+            case app.selection.length > 0:
+                aboutJS.beep();
+                return;
+            default:
+                return Editor.run("specials/document");
+        }
         //tu logika jak nie ma zaznaczonych elementów.
     }
 }
@@ -34,11 +48,11 @@ function getSelectionEditables() {
     parents.forEach(function (parent) {
         var parentGroup = nameOf(parent);
         if (parent.allPageItems.length == 0) {
-            selection.push(processPageItem(parent, parentGroup));
+            selection.push(getProcess(parent, parentGroup));
         } else {
-            var apgi = [processPageItem(parent, parentGroup), parent.allPageItems.map(function (pageitem) {
-                return processPageItem(pageitem, parentGroup);
-            })];
+            var apgi = [parent.allPageItems.map(function (pageitem) {
+                return getProcess(pageitem, parentGroup);
+            }), getProcess(parent, parentGroup)];
             selection.push(apgi);
         }
     });
@@ -49,15 +63,19 @@ function nameOf(item) {
     return ((!!(item.name) == true) ? item.name : item.constructor.name) + "[" + item.id + "]";
 }
 
-function processPageItem(item, parent) {
+function getProcess(item, parent) {
     var dataChunk = new Object.EMPTY("Editor QueuedItem: " + item);
     var process, qName;
-    var alias = getItemAlias(item.name);
 
-    if(alias == null){
-        qName = item.name;
-    }else{
-        qName = alias;
+    if (typeof item == "string" && !!parent == false) {
+        qName = item;
+    } else {
+        var alias = getItemAlias(item.name);
+        if (alias == null) {
+            qName = item.name;
+        } else {
+            qName = alias;
+        }
     }
 
     try {
@@ -72,9 +90,16 @@ function processPageItem(item, parent) {
     dataChunk.process = process;
     dataChunk.reference = item;
     dataChunk.parent = parent;
-    dataChunk.label = process.ui.label;
-    dataChunk.text = process.get.call(item);
     dataChunk.type = process.ui.type;
+
+    if (dataChunk.type == "custom") {
+        dataChunk.fnc = process.ui.constructor;
+        dataChunk.data = process.get.call(item);
+
+    } else {
+        dataChunk.text = process.get.call(item);
+        dataChunk.label = process.ui.label;
+    }
     dataChunk.set = function (content) { return this.process.set.call(this.reference, content) };
     //alert(Object.data(dataChunk));
     return dataChunk;
