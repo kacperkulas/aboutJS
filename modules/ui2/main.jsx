@@ -26,8 +26,22 @@ UIComponent.prototype.add = function (type, label, text, parent) {
     }else{
         return false
     }
-
 };
+UIComponent.prototype.add.custom = function(customFnc, parent){
+    var str = "Custom UI Controls";
+    var dataObject = new Object.EMPTY(str);
+    dataObject.type = customFnc;
+    dataObject.label = customFnc.label;
+    dataObject.text = customFnc.text;
+    dataObject.parent = parent;
+    this.data.push(dataObject);
+    UIComponent.constructors.controls.call(this, "custom", undefined, customFnc, parent);
+    if(this.data.length == this.groups.length){
+        return true
+    }else{
+        return false
+    }
+}
 UIComponent.prototype.show = function () {
     this.container.text = itemsCount.call(this);
     UIComponent.callbacks.initCallbacks.call(this);

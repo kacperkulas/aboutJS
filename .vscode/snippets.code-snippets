@@ -1,73 +1,85 @@
-
-	// Place your A: workspace snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and 
-	// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope 
-	// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is 
-	// used to trigger the snippet and the body will be expanded and inserted. Possible variables are: 
-	// $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders. 
-	// Placeholders with the same ids are connected.
-	// Example:
-	// "Print to console": {
-	// 	"scope": "javascript,typescript",
-	// 	"prefix": "log",
-	// 	"body": [
-	// 		"console.log('$1');",
-	// 		"$2"
-	// 	],
-	// 	"description": "Log output to console"
-	// }
+// Place your A: workspace snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and
+// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope
+// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is
+// used to trigger the snippet and the body will be expanded and inserted. Possible variables are:
+// $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders.
+// Placeholders with the same ids are connected.
+// Example:
+// "Print to console": {
+// 	"scope": "javascript,typescript",
+// 	"prefix": "log",
+// 	"body": [
+// 		"console.log('$1');",
+// 		"$2"
+// 	],
+// 	"description": "Log output to console"
+// }
 
 {
-	"snip":{
-		"scope": "jsonc",
-		"prefix": "\"",
-		"body": [
-			"\"$1\":{\n\"scope\": \"javascript, extendscript\",\n\"prefix\": [\"$2\"],\n\"body\": [\"$3\"]\n}"
-		]
-	},
-	"log-to-debug": {
-		"scope": "javascript, extendscript",
-		"prefix": ["$", "log"],
-		"body": [
-			"aboutJS.log.write($1);\n",
-			"$0"
-		],
-		"description": "aboutJS log"
-	},
-	"for-loop": {
-		"scope": "javascript, extendscript",
-		"prefix": "for",
-		"body": "for(var i = $1; i $2 $3; i$4){\n$0\n};",
-	},
-	"bp": {
-		"scope": "javascript, extendscript",
-		"prefix": "bp",
-		"body": "$.bp();\n$0"
-	},
-	"callback-fn":{
-	"scope": "javascript, extendscript",
-	"prefix": ["call"],
-	"body": ["function $1(element, index, thisArg){","\t$2","return","};"]
-	},
+    "snip": {
+        "scope": "jsonc",
+        "prefix": "\"",
+        "body": [
+            "\"$1\":{\n\"scope\": \"javascript, extendscript\",\n\"prefix\": [\"$2\"],\n\"body\": [\"$3\"]\n}"
+        ]
+    },
+    "log-to-debug": {
+        "scope": "javascript, extendscript",
+        "prefix": ["$", "log"],
+        "body": ["aboutJS.log.write($1);\n", "$0"],
+        "description": "aboutJS log"
+    },
+    "for-loop": {
+        "scope": "javascript, extendscript",
+        "prefix": "for",
+        "body": "for(var i = $1; i $2 $3; i$4){\n$0\n};"
+    },
+    "bp": {
+        "scope": "javascript, extendscript",
+        "prefix": "bp",
+        "body": "$.bp();\n$0"
+    },
+    "callback-fn": {
+        "scope": "javascript, extendscript",
+        "prefix": ["call"],
+        "body": [
+            "function $1(element, index, thisArg){",
+            "\t$2",
+            "return",
+            "};"
+        ]
+    },
 
-	"imports":{
-	"scope": "javascript, extendscript",
-	"prefix": ["imp, re"],
-	"body": ["aboutJS.require(\"$1\");"]
-	},
-	"resolve":{
-	"scope": "javascript, extendscript",
-	"prefix": ["res"],
-	"body": "aboutJS.require.resolve(\"$1\");"
-	},
-	"template":{
-	"scope": "json, jsonc",
-	"prefix": ["t"],
-	"body": ["[\":$1:\",\"$2\"]"]
-	},
-	"triple-quote-string":{
-	"scope": "javascript, extendscript",
-	"prefix": ["\"\"\""],
-	"body": ["\"\"\"$1\"\"\""]
-	}
-
+    "imports": {
+        "scope": "javascript, extendscript",
+        "prefix": ["imp, re"],
+        "body": ["aboutJS.require(\"$1\");"]
+    },
+    "resolve": {
+        "scope": "javascript, extendscript",
+        "prefix": ["res"],
+        "body": "aboutJS.require.resolve(\"$1\");"
+    },
+    "template": {
+        "scope": "json, jsonc",
+        "prefix": ["t"],
+        "body": ["[\":$1:\",\"$2\"]"]
+    },
+    "triple-quote-string": {
+        "scope": "javascript, extendscript",
+        "prefix": ["\"\"\""],
+        "body": ["\"\"\"$1\"\"\""]
+    },
+    "editormodule": {
+        "scope": "javascript, extendscript",
+        "prefix": ["#e"],
+        "body": [
+            "module.exports.get = function(){\n\n};\n",
+            "module.exports.set = function(content){\n\n};\n",
+            "module.exports.ui = new Object.EMPTY(\"UIComponent data\");",
+            "module.exports.ui.label = \"$0\"",
+            "module.exports.ui.type = \"singleline\"",
+            "//////////////////////////////////////\n"
+        ]
+    }
 }
