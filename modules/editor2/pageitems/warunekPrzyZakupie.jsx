@@ -13,17 +13,17 @@ module.exports.set = function (content) {
     var text = prefix + content.replace("/", "min. ").replace("%m", "w mix.");
     this.contents = text;
     this.recompose();
-    var fitSuccess = kernToFit.call(this);
-    if(!fitSuccess){
-        if(b_displayKerningFailAlert){
-            var alertMessage = this.name + "[" + this.id + "]\nNie udało się automatycznie zmieścić tekstu warunku w ramce przy domyślnych ustawieniach edytora.";
-            alert(alertMessage);
-        }else{
-            aboutJS.beep();
-        }
-        return false;
-    }
-    return true;
+    // var fitSuccess = kernToFit.call(this);
+    // if(!fitSuccess){
+    //     if(b_displayKerningFailAlert){
+    //         var alertMessage = this.name + "[" + this.id + "]\nNie udało się automatycznie zmieścić tekstu warunku w ramce przy domyślnych ustawieniach edytora.";
+    //         alert(alertMessage);
+    //     }else{
+    //         aboutJS.beep();
+    //     }
+    //     return false;
+    // }
+    // return true;
 };
 
 module.exports.ui = new Object.EMPTY("UIComponent data");

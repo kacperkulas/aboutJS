@@ -15,13 +15,13 @@ module.exports.set = function (input) {
     switch(array.length){
         case 1:
             netto = array[0];
-            brutto = netto;
+            brutto = netto.replace("/", "");
             unit = unitString();
             break;
         case 2:
             if(isUnit(array[1])){
                 netto = array[0];
-                brutto = netto;
+                brutto = netto.replace("/", "");
                 unit = unitString(array[1]);
             }else{
                 netto = array[0];

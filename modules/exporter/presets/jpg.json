@@ -1,0 +1,11 @@
+{
+    "antiAlias" : true,
+    "embedColorProfile" : false,
+    "exportResolution" : 300,
+    "exportingSpread" : false,
+    "jpegColorSpace" : "JpegColorSpaceEnum.RGB",
+    "jpegQuality" : "JPEGOptionsQuality.LOW",
+    "jpegRenderingStyle" : "JPEGOptionsFormat.PROGRESSIVE_ENCODING",
+    "simulateOverprint" : true,
+    "useDocumentBleeds" : false
+}
