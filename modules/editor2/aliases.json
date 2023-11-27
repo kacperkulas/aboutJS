@@ -5,5 +5,6 @@
     "foto2" : "foto",
     "ramkaOpis" : "opisModul",
     "cenaNetto" : "cenaModul",
-    "ramkaCena" : "cenaReklama"
+    "ramkaCena" : "cenaReklama",
+    "opis_m" : "opisModul"
 }
