@@ -36,30 +36,30 @@ function Geometry(reference) {
 
 Geometry.prototype = new Object.EMPTY("[object Geometry]");
 
-Geometry.prototype.intersects = function (target) {
-    if (target instanceof Geometry == false) {
-        return null;
-    };
+Geometry.prototype.intersects = function () {
+    var elements = Array.prototype.slice.call(arguments).map(function (e) {
+        if (e instanceof Geometry) {
+            return e.reference.duplicate();
+        } else {
+            return e.duplicate();
+        }
+    });
 
-    var l, r, t, b, inx, iny;
-
-    l = (this.bounds.left <= target.bounds.left < this.bounds.right);
-    r = (this.bounds.left < target.bounds.right <= this.bounds.right);
-    t = (this.bounds.top <= target.bounds.top < this.bounds.bottom);
-    b = (this.bounds.top < target.bounds.bottom <= this.bounds.bottom);
-    if(l == true || r == true){
-        inx = true
-    }else{
-        inx = false
+    try{
+        var testitem = this.reference.duplicate().intersect(elements);
+        testitem.remove();
+        return true;
+    }catch(error){
+        return false
+    }finally{
+        elements.forEach(function(e){
+            if(e.isValid){
+                e.remove();
+            }
+        });
+        if(!!testitem && testitem.isValid){
+            testitem.remove();
+        }
     }
-    
-    if(t == true || b == true){
-        iny = true
-    }else{
-        iny = false
-    }
-
-    return (inx || iny);
-
 
 }
