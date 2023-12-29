@@ -1,29 +1,68 @@
-function Worklog(){};
+function Worklog() { };
+
 
 Worklog.file = File(__local + "/worklog.txt");
 Worklog.listeners = [];
 
-Worklog.writeRecord = function(data){
+Worklog.events = new Object.EMPTY("managed Events");
+
+Worklog.events.document = new Object.EMPTY("managed Document events");
+Worklog.events.document.afterSave = "Zapis dokumentu.";
+Worklog.events.document.afterSaveAs = "Zapis nowego dokumentu.";
+Worklog.events.document.afterExport = "Eksport dokumentu.";
+Worklog.events.document.afterOpen = "Otwarcie dokumentu.";
+Worklog.events.document.beforeClose = "Zamknięcie dokumentu.";
+
+Worklog.events.app = new Object.EMPTY("managed Application events");
+Worklog.events.app.beforeOpen = "Otwarcie dokumentu."; //tyczy się dokumentu!
+Worklog.events.app.beforeQuit = "Koniec pracy aplikacji.";
+
+Worklog.writeRecord = function (data) {
     Worklog.file.open("a");
     Worklog.file.writeln(data);
     return Worklog.file.close()
 };
 
-function record(msg){
-    var message = [date(), app.activeDocument.]
-}
+Worklog.init = function(){
+    Worklog.writeRecord(["\n"+date(),"Adobe InDesign", "Początek pracy aplikacji."].join("\t"));
+    addApplicationListeners();
+    return true
+};
 
-function h_DocumentOpen(){
-    
-}
-function h_DocumentClose(){
+function addDocumentListeners(document) {
+    for (var event in Worklog.events.document) {
+        if(event == "toString"){
+            continue;
+        }
+        var listenerName = "worklog-listener-d_" + event;
+        if (document.eventListeners.itemByName(listenerName).isValid == true) {
+            continue;
+        };
+        var handler = function (event) {
+            Worklog.writeRecord([date(), event.parent.name, Worklog.events.document[event.eventType]].join("\t"));
+        };
+        document.eventListeners.add(event, handler, false, { name: listenerName });
+    }
+};
 
-}
-function h_AppOpen(){
-    
-}
-function h_AppClose(){
-
+function addApplicationListeners(){
+    for (var event in Worklog.events.app){
+        if(event == "toString"){
+            continue;
+        }
+        var listenerName = "worklog-listener-a_" + event;
+        if (app.eventListeners.itemByName(listenerName).isValid == true) {
+            continue;
+        };
+        var handler = function (event) {
+            if(event.eventType == "beforeOpen"){
+                addDocumentListeners(event.target);
+            }else{
+                Worklog.writeRecord([date(), event.parent.name, Worklog.events.app[event.eventType]].join("\t"))
+            };
+        };
+        app.eventListeners.add(event, handler, false, { name: listenerName });
+    }
 }
 
 
@@ -41,3 +80,5 @@ function date() {
     var result = [Y, M, d].join("/") + " " + [h, m, s].join(":") + "." + ms.toString();
     return result
 };
+
+module.exports = Worklog;

@@ -613,5 +613,6 @@ aboutJS.modules = require.cache;
 aboutJS.log = new require("log");
 aboutJS.beep = function () { app.doScript("beep", ScriptLanguage.APPLESCRIPT_LANGUAGE); };
 var log = aboutJS.log;
+require("worklog").init();
 
 
