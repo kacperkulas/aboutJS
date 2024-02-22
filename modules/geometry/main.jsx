@@ -1,4 +1,7 @@
-var Point = require.local("geometry/point.jsx");
+var detectionTolerance = 0.1 //[mm] - tolerancja wykrywania położenia ramek;
+
+var Point = require.local("geometry/point.jsx"),
+    methods = require.local("geometry/utils.jsx");
 
 function Geometry(reference) {
     if (!!reference == false) {
@@ -25,41 +28,46 @@ function Geometry(reference) {
     var v_bounds = this.reference.visibleBounds;
     this.width = g_bounds[3] - g_bounds[1];
     this.height = g_bounds[2] - g_bounds[0];
-    this.center = new Point((g_bounds[1] + (this.width / 2)), (g_bounds[0] + (this.height / 2)));
+    this.center = [g_bounds[1] + (this.width / 2), g_bounds[0] + (this.height / 2)];
     this.area = this.width * this.height;
-    this.bounds = new Object.EMPTY("Geometry Bounds");
+    this.bounds = g_bounds;
     this.bounds.left = g_bounds[1];
     this.bounds.top = g_bounds[0];
     this.bounds.right = g_bounds[3];
     this.bounds.bottom = g_bounds[2];
+    this.vertices = [[this.bounds.left, this.bounds.top], [this.bounds.right, this.bounds.top], [this.bounds.left, this.bounds.bottom], [this.bounds.right, this.bounds.bottom]]
+    this.vertices.topleft = [this.bounds.left, this.bounds.top];
+    this.vertices.topright = [this.bounds.right, this.bounds.top];
+    this.vertices.bottomleft = [this.bounds.left, this.bounds.bottom];
+    this.vertices.bottomright = [this.bounds.right, this.bounds.bottom];
 }
+
 
 Geometry.prototype = new Object.EMPTY("[object Geometry]");
 
-Geometry.prototype.intersects = function () {
-    var elements = Array.prototype.slice.call(arguments).map(function (e) {
-        if (e instanceof Geometry) {
-            return e.reference.duplicate();
-        } else {
-            return e.duplicate();
-        }
-    });
-
-    try{
-        var testitem = this.reference.duplicate().intersect(elements);
-        testitem.remove();
-        return true;
-    }catch(error){
-        return false
-    }finally{
-        elements.forEach(function(e){
-            if(e.isValid){
-                e.remove();
-            }
-        });
-        if(!!testitem && testitem.isValid){
-            testitem.remove();
-        }
+Geometry.prototype.contains = function (object) {
+    if(object instanceof Geometry){
+        object = object.bounds;
     }
-
+    return methods.inBoundsOf(object, this.bounds, detectionTolerance);
+};
+Geometry.prototype.excludes = function (object) {
+    if(object instanceof Geometry){
+        object = object.bounds;
+    }
+    return !(methods.inBoundsOf(object, this.bounds, detectionTolerance));
+};
+Geometry.prototype.collides = function(object){
+    if(object instanceof Geometry){
+        object = object.vertices;
+    }
+    var self = this;
+    var result = false;
+    object.forEach(function(point){
+        result = self.contains(point);
+    });
+    return result;
+    
 }
+
+module.exports = Geometry;

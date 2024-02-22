@@ -369,6 +369,7 @@ function require(id) {
 
 require.paths = [
     __root + "/modules/core",
+    __root + "/scripts",
     __root + "/modules",
     __local + "/modules",
     __root
@@ -392,7 +393,7 @@ require.cache.toString = function () { return "Modules Cache" };
 
 require.main = function (id, mode) {
     mode = mode || 0;
-    var filename = require.resolve(id);
+    var filename = (File(id)).exists == true ? id : require.resolve(id);
     id = filename.split("/").slice(-2).join("/");
     if (typeof require.cache[id] != "undefined") {
         return require.cache[id].exports;
@@ -431,6 +432,7 @@ require.main = function (id, mode) {
         case 1: //local _main, no caching;
             module.type = "local";
             delete module.index;
+            break;
     }
 
     var wrapper = Function("module, require, $, aboutJS, exports, imports, log", fileContents);
@@ -597,6 +599,14 @@ require.drop = function (id) {
     } else {
         return $.writeln(id, " could not be found in require.cache.");
     }
+};
+
+require.contents = function (id) {
+    var file = File(require.resolve(id));
+    file.open("r");
+    var contents = file.read();
+    file.close();
+    return contents;
 }
 
 require.searching = false;

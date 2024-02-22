@@ -28,7 +28,8 @@ var selection = (function(){
         iface.groups = iface.items.map(function(e){if(e instanceof Group){return e}else{return null}}).nonEmpty();
         iface.rectangles = iface.items.map(function(e){if(e instanceof Rectangle){return e}else{return null}}).nonEmpty();
         iface.textframes = iface.items.map(function(e){if(e instanceof TextFrame){return e}else{return null}}).nonEmpty();
-        iface.graphics = (iface.firstitem.allGraphics.length > 0) ? iface.firstitem.allGraphics : ((iface.firstitem instanceof Image) ? [iface.firstitem] : new Array(0));
+        //iface.graphics = (iface.firstitem.allGraphics.length > 0) ? iface.firstitem.allGraphics : ((iface.firstitem instanceof Image) ? [iface.firstitem] : new Array(0));
+        iface.graphics = iface.items.map(function(e){if(e instanceof Image){return e}else{return null}}).nonEmpty();
         iface.links = iface.graphics.map(function(e){if(typeof e.itemLink !== "undefined"){return e.itemLink}else{return null}}).flatten().nonEmpty();
 
         _addGetters();

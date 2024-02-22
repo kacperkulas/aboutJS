@@ -3,7 +3,7 @@ function UIComponent(type) {
     UIComponent.constructors[this.type].call(this);
     this.groups = [];
     this.data = [];
-    //this.results = [];
+    this.results = [];
 
 };
 
@@ -46,7 +46,7 @@ UIComponent.prototype.addCustom = function(customFnc, data, parent){
 UIComponent.prototype.show = function () {
     if(this.data.length == 1 && this.data[0].type == "custom"){
         this.window.show();
-        this.results = this.groups.lastItem().results.slice();
+        this.results = this.groups[0].results;
         this.window = null;
         return this.results;
     }else{

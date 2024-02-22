@@ -24,7 +24,7 @@ var installer = function (){
     }
     Folder(_mdp + "/aboutJS").create();
     File(_mdp+"/aboutJS/root").createAlias(root.fullName);
-    File(root+"/modules/core/aboutJS.jsx").copy(_mdp+"/aboutJS/aboutJS.jsx");
+    File(root+"/aboutJS.jsx").copy(_mdp+"/aboutJS/aboutJS.jsx");
     File(app.filePath+"/Scripts/startup scripts/aboutJS.jsx").createAlias(_mdp+"/aboutJS/aboutJS.jsx");
     //File(_mdp+"/aboutJS/user_config.txt").open("w");
     //File(_mdp+"/aboutJS/user_config.txt").close();

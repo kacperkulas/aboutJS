@@ -8,6 +8,9 @@ ui.type = "singleline";
 module.exports.get = function () {
     var index = removeTextFrame.call(this);
     if (index == false) {
+        if(!!this.allGraphics[0] == false){
+            return null
+        }
         index = this.allGraphics[0].itemLink.linkResourceURI.split("/").pop().split(".")[0];
     }
     return index;
