@@ -1,13 +1,14 @@
-var detectionTolerance = 0.1 //[mm] - tolerancja wykrywania położenia ramek;
+var detectionTolerance = 0.5 //[mm] - tolerancja wykrywania położenia ramek;
 
 var Point = require.local("geometry/point.jsx"),
     methods = require.local("geometry/utils.jsx");
 
 function Geometry(reference) {
-    if (!!reference == false) {
+    if (!!reference == false || reference.length != 4) {
         return;
     }
     switch (true) {
+        case reference instanceof Array:
         case reference instanceof TextFrame:
         case reference instanceof Rectangle:
         case reference instanceof Oval:
@@ -22,10 +23,10 @@ function Geometry(reference) {
             this.reference = reference.parent;
             break;
         default:
-            throw Error("TypeError: Cannot compute geometry for instances of" + reference.constructor.name);
+            throw Error("TypeError: Cannot compute geometry for instances of " + reference.constructor.name);
     }
-    var g_bounds = this.reference.geometricBounds;
-    var v_bounds = this.reference.visibleBounds;
+    var g_bounds = (reference instanceof Array) ? reference : this.reference.geometricBounds;
+    //var v_bounds = this.reference.visibleBounds;
     this.width = g_bounds[3] - g_bounds[1];
     this.height = g_bounds[2] - g_bounds[0];
     this.center = [g_bounds[1] + (this.width / 2), g_bounds[0] + (this.height / 2)];
@@ -46,28 +47,59 @@ function Geometry(reference) {
 Geometry.prototype = new Object.EMPTY("[object Geometry]");
 
 Geometry.prototype.contains = function (object) {
-    if(object instanceof Geometry){
+    if (object instanceof Geometry) {
         object = object.bounds;
+    } else {
+        object = object.geometricBounds;
     }
     return methods.inBoundsOf(object, this.bounds, detectionTolerance);
 };
 Geometry.prototype.excludes = function (object) {
-    if(object instanceof Geometry){
+    if (object instanceof Geometry) {
         object = object.bounds;
     }
     return !(methods.inBoundsOf(object, this.bounds, detectionTolerance));
 };
-Geometry.prototype.collides = function(object){
-    if(object instanceof Geometry){
+Geometry.prototype.collides = function (object) {
+    if (object instanceof Geometry) {
         object = object.vertices;
     }
     var self = this;
     var result = false;
-    object.forEach(function(point){
+    object.forEach(function (point) {
         result = self.contains(point);
     });
     return result;
-    
+
+}
+
+Geometry.topleftComparator = function (a, b) {
+    if (a instanceof Geometry) {
+        a = a.center;
+    }
+    if (b instanceof Geometry) {
+        b = b.center
+    }
+    if (a instanceof Array) {
+        a = new Geometry(a).center;
+    }
+    if (b instanceof Array) {
+        b = new Geometry(b).center;
+    }
+   var x1 = a[0],
+   x2 = b[0],
+   y1 = a[1],
+   y2 = b[1],
+   v = 0;
+
+   switch(true){
+    case y2>y1:
+    case y2=y1 && x2>x1:
+    case y2>y1 && x2<x1:
+    case x2>x1:
+        return 1
+    default:
+   }
 }
 
 module.exports = Geometry;

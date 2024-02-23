@@ -47,8 +47,6 @@ module.exports.inBoundsOf = function (b1, b2, tolerance) {
                 return null
         }
     });
-
-    var tests = [];
     var a = sanitized[0],
         b = sanitized[1];
         if(
