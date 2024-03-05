@@ -86,20 +86,16 @@ Geometry.topleftComparator = function (a, b) {
     if (b instanceof Array) {
         b = new Geometry(b).center;
     }
-   var x1 = a[0],
-   x2 = b[0],
-   y1 = a[1],
-   y2 = b[1],
-   v = 0;
+    var x1 = a[0],
+        x2 = b[0],
+        y1 = a[1],
+        y2 = b[1]
 
-   switch(true){
-    case y2>y1:
-    case y2=y1 && x2>x1:
-    case y2>y1 && x2<x1:
-    case x2>x1:
-        return 1
-    default:
-   }
+    if (Math.abs(y1-y2)<= detectionTolerance) {
+      return x1 - x2
+    }else{
+        return y1 - y2
+    }
 }
 
 module.exports = Geometry;

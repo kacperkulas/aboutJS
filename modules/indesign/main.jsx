@@ -21,7 +21,6 @@ function selectByBounds(pageitem) {
         if (selectionMask.contains(item) && item !== pageitem && item.itemLayer.visible == true) {
             selection.push(item);
         } else {
-            a
             return
         }
     });
@@ -55,7 +54,7 @@ function getMasterPageLayout(page){
     if(layoutItems.length == 0){
         return null;
     }else{
-        return layoutItems.get("geometricBounds");
+        return layoutItems.get("geometricBounds").sort(Geometry.topleftComparator);
     }
 }
 
@@ -94,7 +93,6 @@ function groupByModule() {
     var pageItemsByModule = pageLayoutGeometry.map(function(moduleField){
         return getPageItemsByCoordinates(moduleField, page);
     })
-    $.writeln(Object.data(pageItemsByModule));
     pageItemsByModule.forEach(function(moduleContents, moduleNumber){
         $.writeln(moduleContents);
         var moduleName = "modul_"+(moduleNumber+1)+"-"+(page.documentOffset+1);
@@ -118,4 +116,26 @@ function ungroupModules(){
             return
         }
     })
+}
+
+function getEmptyLayoutFields(){
+    var emptyModules = [];
+    app.activeDocument.pages.everyItem().getElements().forEach(function(page){
+        var pageLayout = getMasterPageLayout(page);
+        if(pageLayout == null){
+            return
+        }
+        pageLayout.forEach(function(layoutField, fieldIndex){
+            var thisName = [fieldIndex+1,"/",page.documentOffset+1].join("");
+            //$.writeln(thisName);
+            if(getPageItemsByCoordinates(layoutField, page) == null){
+                emptyModules.push(thisName);
+            }
+        })
+    })
+    if(emptyModules.length == 0){
+        return null
+    }else{
+        return emptyModules
+    }
 }
