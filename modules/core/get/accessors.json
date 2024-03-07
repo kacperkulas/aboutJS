@@ -1,0 +1,9 @@
+{
+    "all" : "allPageItems",
+    "?" : ".whose(function(element){return element[\"",
+    "content" : "contents",
+    "-includes" : ""
+
+}
+
+all?content-includes=string

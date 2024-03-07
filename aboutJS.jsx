@@ -94,7 +94,16 @@ Array.prototype.get = function (key) {
         } else {
             return null
         }
-    })
+    });
+}
+Array.prototype.getAll = function (key) {
+    return this.map(function (e) {
+        if (Object.prototype.hasOwnProperty.call(e, key) == true) {
+            return e[key];
+        } else {
+            return null
+        }
+    }).flatten();
 }
 Array.prototype.firstItem = function () {
     return this[0];
@@ -623,10 +632,6 @@ aboutJS.modules = require.cache;
 aboutJS.log = new require("log");
 aboutJS.beep = function () { app.doScript("beep", ScriptLanguage.APPLESCRIPT_LANGUAGE); };
 var log = aboutJS.log;
-var ad = app.activeDocument,
-    aw = app.activeWindow,
-    ap = aw.activePage,
-    al = ad.activeLayer
 require("worklog").init();
 
 
