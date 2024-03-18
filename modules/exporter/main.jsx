@@ -1,16 +1,16 @@
 function Export(){
-    this.iteration = 0;
-    this.type = 2;
-    this.document = null;
-    this.output = new Object.EMPTY("Output Data Subset");
-    this.output.files = [];
-    this.output.documentPages = [];
-    this.ui = null;
+    this.folders = new Object.EMPTY("export folders");
+    this.folders.main = ad.fullName.parent;
+    this.folders.pdfs = Folder(this.folders.main.fullName+"/pdf");
+    this.folders.jpgs = Folder(this.folders.main.fullName+"/jpg");
+    this.iteration = 
 }
 
-var ExportType = {
-    WEB_FINAL : 0,
-    PRINT_FINAL : 1,
-    PREVIEW : 2,
-    INTERNAL : 3
+function _getExportIteration(){
+    var f = this.folders.pdfs.getFiles("*.pdf");
+    var dates = f.get("created").map(getTime);
+    var latestdate = Math.max(dates);
+    var lastfile = f[dates.indexOf(latestdate)];
+
+    return lastfile.fullName.match(/\d+\..+$/gmi)[0].split(".")[0];
 }

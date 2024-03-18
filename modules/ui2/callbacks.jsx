@@ -6,6 +6,9 @@ function windowCB(){
         }
         instance.groups[0].control.active = true;
     }
+    instance.window.onDeactivate = function(){
+        return instance.window.close();
+    }
     // instance.window.onClose = function(){
     //     instance.groups.forEach(function(g){
     //         instance.results.push(g.control.text)

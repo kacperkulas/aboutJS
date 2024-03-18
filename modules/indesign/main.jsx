@@ -178,14 +178,15 @@ function generateDataSetString() {
             }
 
             var cenowki = module.allPageItems.map(function (frm) {
-                if (frm.constructor.name == "TextFrame") {
-                    if (frm.hasOwnProperty("contents") && frm.contents.includes("\uFFFC")) {
-                        if (frm.contents.charAt(0) == "\uFFFC") {
-                            return "od " + frm.contents.replace(/\uFFFC/gmi, "").replace("\x03", ",");
-                        } else {
-                            return frm.contents.replace(/od /gmi, "").replace("\uFFFC", "").replace("\x03", ",");
-                        }
-                    } else {
+                if (frm.constructor.name == "TextFrame" && frm.lines.length != 3) {
+                    if (frm.hasOwnProperty("contents")) {
+                     var ret = frm.contents.replace(/\uFFFC/gmi, "").replace(/\x03/gmi, ",").replace(/\r|\n/gmi, " ").replace(/^\,/gmi, "");
+                     if(frm.contents.charAt(0)=="\uFFFC"){
+                        ret = "od "+ret;
+                     }
+
+                     return ret;
+                    }else{
                         return
                     }
                 }
@@ -196,10 +197,10 @@ function generateDataSetString() {
 
 
             var opis = module.allPageItems.map(function (frm) {
-                if (frm.constructor.name == "TextFrame") {
+                if (frm.constructor.name == "TextFrame" && frm.lines.length > 1) {
                     if (frm.hasOwnProperty("contents") && frm.contents.includes("\x03\x03")) {
-                        if(frm.contents.includes("\n") && frm.contents.match(/\n/gmi).length > 1){
-                            frm.contents = frm.contents.replace(/\n/gmi,"\r").replace("\r", "\n");
+                        if(frm.contents.includes("\n\x03")){
+                            frm.contents = frm.contents.replace(/\n/gmi,"\r").replace(/\r$/m, "\n");
                         }
                         var lines = frm.contents.split("\r");
                         if (lines.length >= 3) {
@@ -211,7 +212,7 @@ function generateDataSetString() {
                 }
             })
 
-            return [indx+1, module.name.split("_")[1].split("-").reverse(), indexes, opis, cenowki].flatten().nonEmpty().join("\t");
+            return "\""+[indx+1, module.name.split("_")[1].split("-").reverse(), indexes, opis, cenowki, "\""].flatten().nonEmpty().join("\"\t\"");
         })
         var output = header + dataset.join("\n");
         var outfile = File(ad.filePath.fullName+"/aboutJS-ZESTAWIENIE_"+ad.name.replace(".indd", "")+".csv");
