@@ -32,7 +32,7 @@ Editor.run = function (overrideSelection) {
         switch (true) {
             case app.selection.length > 0:
                 aboutJS.beep();
-                return;
+                return Editor.run("pageitems/TextFrame");
             default:
                 return Editor.run("specials/document");
         }
