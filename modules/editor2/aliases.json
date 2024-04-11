@@ -8,5 +8,6 @@
     "opis_m" : "opisModul",
     "c" : "cenaModul",
     "o" : "opisModul",
-    "f" : "foto"
+    "f" : "foto",
+    "netto" : "cenaModul"
 }
