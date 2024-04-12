@@ -1,52 +1,70 @@
+function Contents(ref){
+
+    if(Object.prototype.hasOwnProperty.call(ref, "contents") == false){
+        throw new Error("ReferenceError: Cannot create contents object for referenced entity.");
+    }
+
+    this.reference = ref;
+    this.data = ref.contents;
+    this.parent = ref.parent;
+    this.type = ref.constructor;
+
+};
+
+Contents.prototype = new Object.EMPTY("[object Content]");
+Contents.prototype.set = function(newData){
+    this.reference.contents = newData;
+    this.data = this.reference.contents;
+    return this.data;
+};
 
 
-var selection = require("selection");
+TextFrame.prototype.edit = function(newContent){
+    if(this.tables.length == 0){
+        var formatting = this.getParagraphFormatting();
+        this.contents = newContent;
+        this.recompose();
+        this.paragraphs.everyItem().getElements().forEach(function(par, i){
+            par.appliedParagraphStyle = formatting[i];
+        });
+    }
+};
+TextFrame.prototype.getParagraphFormatting = function(){
+    return this.paragraphs.everyItem().getElements().map(function(par){
+        return par.appliedParagraphStyle
+    })
+};
 
-var UI = (function UI() {
-    var ui = new Window("palette", undefined, undefined, { minimizeButton: true, independent: true, resizeable: true });
-    ui.text = "Dialog";
-    ui.orientation = "column";
-    ui.alignChildren = ["center", "top"];
-    ui.spacing = 10;
-    ui.margins = 16;
+TextFrame.prototype.getTextContents = function(){
+    var cont = this.parentStory.contents;
+    var tbls = this.tables.everyItem().getElements();
+    var anch = this.textFrames.everyItem().getElements();
+    var para = this.paragraphs.everyItem().getElements();
 
-    // CONTAINER
-    // =========
-    var container = ui.add("group", undefined, { name: "container" });
-    container.orientation = "row";
-    container.alignChildren = ["left", "center"];
-    container.spacing = 10;
-    container.margins = 0;
+    var anchorindex = [cont.search(/\uFFFC/gmi)].flatten();
+    var tableindex = [cont.search(/\x16/gmi)].flatten();
+    $.writeln(tableindex, "|", anchorindex, "|", this.tables.length);
+    
+    var self = this;
+   if(tableindex[0] != -1){
+    tableindex.forEach(function(charindex, tblindex){
+        var tcon = "\n----------\n\t"+self.tables.item(tblindex).contents.flatten().join("\r\t")+"\n----------\n";
+        cont = Array.prototype.splice.call(cont, [charindex, 1, tcon]);
+    });
+   }
+//    if(anchorindex[0] != -1){
+//     anchorindex.forEach(function(charindex, ancindex){
+//         cont = cont.replace("\uFFFC","\n==========\n\t"+anch[ancindex].contents+"\n==========\n");
+//     });
+//    }
 
-    return ui
-}())
-
-function ui_textframe(reference) {
-    // =========
-    var textframe = this.add("panel", undefined, undefined, { name: "textframe" });
-    textframe.text = "PageItem";
-    textframe.orientation = "column";
-    textframe.alignChildren = ["center", "center"];
-    textframe.spacing = 10;
-    textframe.margins = 10;
-
-    // TEXTFRAMEGROUP
-    // ==============
-    var textframeGroup = textframe.add("group", undefined, { name: "textframeGroup" });
-    textframeGroup.orientation = "row";
-    textframeGroup.alignChildren = ["left", "center"];
-    textframeGroup.spacing = 10;
-    textframeGroup.margins = 0;
-
-    var parastyleLabel = textframeGroup.add("statictext", undefined, undefined, { name: "parastyleLabel" });
-    parastyleLabel.text = reference.paragraphs.everyItem().appliedParagraphStyle.join("\n");
-
-    var contents = textframeGroup.add('edittext {properties: {name: "contents", multiline: true}}');
-    contents.text = (!!reference.contents == true) ? reference.contents : "";
-    contents.preferredSize.width = 245;
-    contents.preferredSize.height = 25;
+   return cont;
 
 }
 
-ui_textframe.call(UI, selection.firstitem);
-UI.show()
+var test = ad.selection[0].getTextContents()
+$.bp();
+
+TextFrame.prototype.getMappedContents = function(){
+    
+}

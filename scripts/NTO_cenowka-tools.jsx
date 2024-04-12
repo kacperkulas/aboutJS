@@ -35,14 +35,14 @@ function uiConstructor(selection) {
 
     function addField(target, name, data) {
         var index = target.children.length;
-        var group1 = target.add("group", undefined, { name: "group_" + index });
+        var group1 = target.add("group", undefined, { name: "group" + index });
         group1.orientation = "row";
         group1.alignChildren = ["left", "fill"];
         group1.spacing = 10;
         group1.margins = 0;
         group1.alignment = ["fill", "top"];
 
-        var statictext1 = group1.add("statictext", undefined, undefined, { name: "label_" + index });
+        var statictext1 = group1.add("statictext", undefined, undefined, { name: "label" + index });
         statictext1.text = name;
 
         var data_n = group1.add('edittext {properties: {name: "data", multiline: true}}');
