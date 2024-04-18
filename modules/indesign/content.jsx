@@ -1,70 +1,69 @@
-function Contents(ref){
-
-    if(Object.prototype.hasOwnProperty.call(ref, "contents") == false){
-        throw new Error("ReferenceError: Cannot create contents object for referenced entity.");
-    }
-
-    this.reference = ref;
-    this.data = ref.contents;
-    this.parent = ref.parent;
-    this.type = ref.constructor;
-
-};
-
-Contents.prototype = new Object.EMPTY("[object Content]");
-Contents.prototype.set = function(newData){
-    this.reference.contents = newData;
-    this.data = this.reference.contents;
-    return this.data;
-};
-
-
-TextFrame.prototype.edit = function(newContent){
-    if(this.tables.length == 0){
-        var formatting = this.getParagraphFormatting();
-        this.contents = newContent;
-        this.recompose();
-        this.paragraphs.everyItem().getElements().forEach(function(par, i){
-            par.appliedParagraphStyle = formatting[i];
-        });
+function getAllPageItems() {
+    if (this == $.global) {
+        return null;
+    } else {
+        return [this, this.allPageItems].nonEmpty();
     }
 };
-TextFrame.prototype.getParagraphFormatting = function(){
-    return this.paragraphs.everyItem().getElements().map(function(par){
-        return par.appliedParagraphStyle
-    })
-};
 
-TextFrame.prototype.getTextContents = function(){
-    var cont = this.parentStory.contents;
-    var tbls = this.tables.everyItem().getElements();
-    var anch = this.textFrames.everyItem().getElements();
-    var para = this.paragraphs.everyItem().getElements();
-
-    var anchorindex = [cont.search(/\uFFFC/gmi)].flatten();
-    var tableindex = [cont.search(/\x16/gmi)].flatten();
-    $.writeln(tableindex, "|", anchorindex, "|", this.tables.length);
-    
-    var self = this;
-   if(tableindex[0] != -1){
-    tableindex.forEach(function(charindex, tblindex){
-        var tcon = "\n----------\n\t"+self.tables.item(tblindex).contents.flatten().join("\r\t")+"\n----------\n";
-        cont = Array.prototype.splice.call(cont, [charindex, 1, tcon]);
-    });
-   }
-//    if(anchorindex[0] != -1){
-//     anchorindex.forEach(function(charindex, ancindex){
-//         cont = cont.replace("\uFFFC","\n==========\n\t"+anch[ancindex].contents+"\n==========\n");
-//     });
-//    }
-
-   return cont;
-
+function getAllPageItemsRecursively() {
+    var _all = getAllPageItems.call(this);
+    return _all.map(function (item) {
+        return getAllPageItems.call(item);
+    }).flatten().unique()
 }
 
-var test = ad.selection[0].getTextContents()
-$.bp();
+function getAllTexts() {
+    var items = getAllPageItemsRecursively.call(this);
+    return items.map(function (item) {
+        if (item.hasOwnProperty("texts")) {
+            return item.texts.everyItem().getElements();
+        } else {
+            return null
+        }
+    }).nonEmpty().flatten().unique();
+}
 
-TextFrame.prototype.getMappedContents = function(){
-    
+
+function getAllCells() {
+    var items = getAllPageItemsRecursively.call(this);
+    return items.map(function (item) {
+        if (item.hasOwnProperty("tables")) {
+            return item.tables.everyItem().getElements().map(function (table) {
+                return table.cells.everyItem().getElements();
+            })
+        } else {
+            return null
+        }
+    }).nonEmpty().flatten().unique();
+}
+
+function getAllTextItems() {
+    var _this = this;
+    var cells = getAllCells.call(_this),
+        texts = getAllTexts.call(_this);
+
+    var result = [cells, texts].flatten().nonEmpty();
+    if (result.unique()[0] == null) {
+        return null
+    } else {
+        return result
+    }
+}
+
+function getParagraphs() {
+    var _this = this;
+    var textItems = getAllTextItems.call(_this);
+    var paras = textItems.map(function (item) {
+        return item.paragraphs.everyItem().getElements();
+    }).flatten();
+
+    return paras;
+}
+
+function getParagraphsContents(){
+    var _this = this;
+    var pgraphs = getParagraphs.call(_this);
+//TODO:
+//złóż tabele [[label, data], [label, data]], odpal ui i wrzuc wartosci, onclose - wartosci z ui do obiektu i elo
 }
