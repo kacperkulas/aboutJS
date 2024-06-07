@@ -12,7 +12,7 @@ function set(contents){
     this.recompose();
     this.lines.everyItem().pointSize = 7;
     this.characters.everyItem().appliedFont = "Lato\tRegular";
-    this.characters.everyItem().fillColor = "Black";
+    //this.characters.everyItem().fillColor = "Black";
     this.lines[0].appliedFont= "Lato\tBlack";
 };
 

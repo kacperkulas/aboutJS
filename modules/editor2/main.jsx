@@ -60,7 +60,7 @@ function getSelectionEditables() {
 }
 
 function nameOf(item) {
-    return ((!!(item.name) == true) ? item.name : item.constructor.name) + "[" + item.id + "]";
+    return ((Object.prototype.hasOwnProperty("name") == true) ? item.name : ((item.constructor.name == "TextFrame") ? "TextFrame" : item.constructor.name)) + "[" + ((typeof item.id != "undefined")?item.id:"OOP")  + "]";
 }
 
 function getProcess(item, parent) {
@@ -70,7 +70,7 @@ function getProcess(item, parent) {
     if (typeof item == "string" && !!parent == false) {
         qName = item;
     } else {
-        var alias = getItemAlias(item.name);
+        var alias = getItemAlias(item.name, item);
         if (alias == null) {
             qName = item.name;
         } else {
@@ -105,7 +105,10 @@ function getProcess(item, parent) {
     return dataChunk;
 }
 
-function getItemAlias(name) {
+function getItemAlias(name, item) {
+    // if((name=="" || typeof item.name == "undefined")&&item.constructor.name == "TextFrame"){
+    //     return "TextFrame";
+    // }
     var aliases = require("editor2/aliases.json");
     if (aliases.hasOwnProperty(name)) {
         return aliases[name];

@@ -9,7 +9,7 @@ module.exports.get = function () {
 };
 
 module.exports.set = function (content) {
-    var prefix = (content.search(/\d+? zł/) != -1) ? "Przy zakupie za " : "Przy zakupie ";
+    var prefix = (content.search(/\d+? zł/) != -1) ? "Przy zakupie za\n" : "Przy zakupie\n";
     var text = prefix + content.replace("/", "min. ").replace("%m", "w mix.");
     this.contents = text;
     this.recompose();

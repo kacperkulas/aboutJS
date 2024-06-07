@@ -1,3 +1,7 @@
+/**
+ * Description
+ * @param {any} "./formats.json"
+ */
 var ad = app.activeDocument,
     aw = app.activeWindow,
     ap = aw.activePage,
@@ -229,3 +233,27 @@ function generateDataSetString() {
         ungroupModules();
     }
 }
+
+//TODO: fix this
+
+function getStockIndexes(){
+    ExternalObject.AdobeXMPScript = new ExternalObject( "lib:AdobeXMPScript");
+    var self = this;
+    var links = app.activeDocument.links.everyItem().getElements().whose(function(e){return e.filePath.includes(".psd")});
+    var indexes = links.map(function(link){       
+        var xmpfile = new self.XMPFile(link.linkResourceURI.replace("file:", ""), self.XMPConst.FILE_PHOTOSHOP, self.XMPConst.OPEN_FOR_READ);
+        var records = xmpfile.getXMP().dumpObject().match(/(?=stRef\:DocumentID = ).+/gmi);
+        if(records == null || records[0] == null){return null}
+        var results = records.map(function(r){
+            return r.match(/\d+/)[0]
+        })
+        return results
+    });
+
+    alert("Indeksy zdjęć stock:\r" + indexes.flatten().nonEmpty().unique().join("\n"));
+}
+
+//ExternalObject.AdobeXMPScript = new ExternalObject( "lib:AdobeXMPScript");
+//var f = new XMPFile(sctn.links[0].filePath, XMPConst.FILE_PHOTOSHOP, XMPConst.OPEN_FOR_READ);
+//var meta = f.getXMP()
+//meta.dumpObject().match(/(?=stRef\:DocumentID = ).+/gmi)[0].match(/\d+/)[0]
