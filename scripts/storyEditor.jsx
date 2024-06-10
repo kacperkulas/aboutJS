@@ -49,6 +49,9 @@ function update() {
         return
     };
     if (app.selection.length == 0) {
+        strye.activeStory = null;
+        strye.window.panel1.edittext1.text = "";
+        strye.window.panel1.text = "Brak zaznaczenia"
         return
     };
 
@@ -68,8 +71,18 @@ function update() {
 
 
 function setContents() {
-    strye.activeStory.contents = strye.window.panel1.edittext1.text;
-    strye.window.panel1.edittext1.text = "";
+    if(!ScriptUI.environment.keyboardState.ctrlKeyKey){return aboutJS.beep()};
+    var change = new String(strye.window.panel1.edittext1.text);
+    strye.activeStory.contents = change;
+    strye.activeStory.parent.recompose();
+    //strye.window.hide();
+    return
+}
+
+function setContents2() {
+    var change = new String(strye.window.panel1.edittext1.text);
+    strye.activeStory.contents = change;
+    strye.activeStory.parent.recompose();
     //strye.window.hide();
     return
 }
@@ -116,8 +129,8 @@ strye.window = (function () {
     edittext1.preferredSize.height = 150;
     edittext1.alignment = ["center", "fill"];
 
-
-    palette.addEventListener("blur", setContents, false);
+    edittext1.addEventListener("change",setContents, false )
+    palette.addEventListener("blur", setContents2, false);
     palette.addEventListener("close", end, false);
     return palette
 }());
