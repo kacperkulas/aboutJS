@@ -2,80 +2,46 @@ var Symbol = {
     ANCHORPOINT: "⚓"
 }
 
-$.global.storyeditor = module.exports;
-module.exports.listeners = [];
-module.exports.activeStory = null;
-module.exports.target = null;
-module.exports.stringModifier //composer
-module.exports.window = (function () {
-    // PALETTE
-    // =======
-    var palette = new Window("palette", undefined, undefined, { independent: true, resizeable: true });
-    palette.text = "aboutJS Edytor Tekstów";
-    palette.preferredSize.width = 500;
-    palette.preferredSize.height = 200;
-    palette.orientation = "column";
-    palette.alignChildren = ["fill", "top"];
-    palette.spacing = 10;
-    palette.margins = 16;
-    // PANEL1
-    // ======
-    var panel1 = palette.add("panel", undefined, undefined, { name: "panel1" });
-    panel1.text = "piname";
-    panel1.orientation = "row";
-    panel1.alignChildren = ["fill", "center"];
-    panel1.spacing = 10;
-    panel1.margins = 10;
+var storyeditor = new Object.EMPTY("StoryEditor")
+storyeditor.listeners = [];
+storyeditor.activeStory = null;
+storyeditor.currentItem = undefined;
+storyeditor.stringModifier = "" //composer
 
-    var input = panel1.add('edittext {properties: {name: "input", multiline: true, scrollable: true}}');
-    input.text = "aboutJS Story Editor v1.0";
-    input.enabled = false;
-    input.preferredSize.width = 400;
-    input.preferredSize.height = 150;
-    input.alignment = ["center", "fill"];
-    input.addEventListener("keydown", function k(key){keypress(key)} )
-    palette.addEventListener("blur", function(){
-        updateItem();
-        clearModule();
-        app.selection = NothingEnum.NOTHING;
-        clearUI();
-    });
-    palette.addEventListener("close", function(){
-        storyeditor.window = null;
-        unregister();
-        require.drop("storyeditor/main.jsx");
-    })
-
-    return palette
-}());
-
-module.exports.input = this.window.panel1.input;
-module.exports.name = this.window.panel1.text;
+d
 
 
-module.exports.show = function show() {
-    this.window.show();
-    this.window.bringToFront();
-    return
+storyeditor.input = storyeditor.window.itempanel.input;
+storyeditor.name = storyeditor.window.itempanel.text;
+
+
+storyeditor.show = function show() {
+    return $.global.storyeditor.window.show();
 };
 
-function keypress(key){
-    switch(true){
+storyeditor.hide = function hide() {
+    return  $.global.storyeditor.window.hide();
+};
+///////////////////////////////////////////////////////////////////////INTERNALS///////////////////////////////////////
+var _previousSelection =[];
+
+function keypress(key) {
+    switch (true) {
         case key.name == "Enter":
-            if(ScriptUI.environment.keyboardState.ctrlKey){
+            if (ScriptUI.environment.keyboardState.ctrlKey) {
                 updateItem();
                 return
             }
-            if(ScriptUI.environment.keyboardState.shiftKey){
-                input.text+="\n"
+            if (ScriptUI.environment.keyboardState.shiftKey) {
+                input.text += "\n"
                 return
             }
-            input.text+="\r";
+            input.text += "\r";
             return
         case key.name == "Escape":
-            if(input.text == storyeditor.activeStory.contents){
+            if (input.text == storyeditor.activeStory.contents) {
                 app.selection = NothingEnum.NOTHING;
-            }else{
+            } else {
                 updateUI();
             }
             return
@@ -89,24 +55,24 @@ function clearUI() {
     storyeditor.input.text = "";
 }
 function updateUI() {
-    storyeditor.name = (storyeditor.target.name || storyeditor.target.constructor.name + " " + storyeditor.target.id)
+    storyeditor.name = ($.global.storyeditor.currentItem.name || $.global.storyeditor.currentItem.constructor.name + " " + $.global.storyeditor.currentItem.id)
     storyeditor.input.enabled = true;
-    storyeditor.input.text = new String(storyeditor.activeStory.contents).replace(/\uFFFC/gmi, Symbol.ANCHORPOINT);
-    storyeditor.input.selection = storyeditor.input.text.charAt(storyeditor.target.characters[0].index);
+    storyeditor.input.text = String($.global.storyeditor.activeStory.contents).replace(/\uFFFC/gmi, Symbol.ANCHORPOINT);
+    storyeditor.input.selection = $.global.storyeditor.input.text.charAt($.global.storyeditor.currentItem.characters[0].index);
 }
 function updateModule() {
     var frames = textframes(app.selection);
-    module.exports.activeStory = frames[0].parentStory;
-    module.exports.target = frames[0];
+    storyeditor.activeStory = frames[0].parentStory;
+    storyeditor.currentItem = frames[0];
 }
 function clearModule() {
     storyeditor.activeStory = null;
-    storyeditor.target = null;
+    storyeditor.currentItem = undefined;
 }
 
 
 function updateItem(modifier) {
-    var changes = new String(storyeditor.input.text);
+    var changes = new String($.global.storyeditor.input.text);
     if (typeof modifier == "function") {
         changes = modifier(changes);
     }
@@ -114,32 +80,47 @@ function updateItem(modifier) {
     $.global.storyeditor.activeStory.contents = changes;
 }
 
+
+function selectionChanged() {
+    var selectedTextFrame = textframes(app.selection).get("id")[0];
+    var frameFromModule = $.global.storyeditor.currentItem;
+    if(selectedTextFrame != frameFromModule){
+        if(typeof selectedTextFrame == "number" && typeof frameFromModule == "undefined"){
+            updateModule();
+            updateUI();
+            return $.global.storyeditor.show();
+        }else if(typeof selectedTextFrame == "undefined" && typeof frameFromModule.id == "number"){
+            updateItem();
+            clearUI();
+            clearModule();
+            return $.global.storyeditor.hide()
+        }else if(typeof selectedTextFrame == "number" && typeof frameFromModule.id == "number"){
+            updateItem();
+            clearModule();
+            updateModule();
+            updateUI();
+            return $.global.storyeditor.show();
+        }
+        $.writeln(selectedTextFrame, "vs", frameFromModule.id); //DEBUG
+        return
+        
+    }else{
+        return
+    }
+}
+selectionChanged.eventType = Event.AFTER_SELECTION_CHANGED;
+
 function register() {
-    selectionChanged.eventType = Event.AFTER_SELECTION_CHANGED;
-    propertyChanged.eventType = Event.AFTER_SELECTION_ATTRIBUTE_CHANGED;
-    module.exports.listeners.push(app.addEventListener(selectionChanged.eventType, selectionChanged, false))
-    module.exports.listeners.push(app.addEventListener(propertyChanged.eventType, propertyChanged, false))
+    //propertyChanged.eventType = Event.AFTER_SELECTION_ATTRIBUTE_CHANGED;
+    storyeditor.listeners.push(app.addEventListener(Event.AFTER_SELECTION_CHANGED, selectionChanged, false))
+   // module.exports.listeners.push(app.addEventListener(propertyChanged.eventType, propertyChanged, false))
 }
 
 function unregister() {
     module.exports.listeners.forEach(function (handler) {
-        app.removeEventListener(handler.eventType, handler);
+        app.removeEventListener(handler.eventType, handler.handler);
     })
 }
-
-function selectionChanged() {
-    var tframes = textframes(app.selection);
-    if (tframes[0] == undefined) {
-        updateItem();
-        clearUI();
-        clearModule();
-    }else{
-        updateModule();
-        updateUI();
-        $.global.storyeditor.show()
-    }
-}
-
 function textframes(group) {
     function tmap(item) {
         if (item instanceof TextFrame) { return item } else { return null }
@@ -154,8 +135,14 @@ function textframes(group) {
 }
 
 
-
-
+$.global.storyeditor = storyeditor;
+module.exports = storyeditor;
+register();
+if(app.selection.length != 0){
+    selectionChanged()
+}else{
+    clearUI()
+}
 
 
 
