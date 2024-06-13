@@ -20,7 +20,9 @@ input.text = "aboutJS Story Editor v1.0";
 input.preferredSize.width = 400;
 input.preferredSize.height = 150;
 input.alignment = ["center", "fill"];
-
+input.onChanging = function(){
+    module.exports.changesPending = true;
+}
 function setName(name) {
     itempanel.text = name;
 }
@@ -29,13 +31,15 @@ function clearName() {
     itempanel.text = "Brak zaznaczenia";
 }
 
-function setText(name) {
-    input.text = name;
+function setText(string) {
+    input.text = string;
+    input.enabled = true;
 }
 
 function clearText() {
     input.text = " ";
     input.enabled = false;
+    module.exports.changesPending = false;
 }
 
     
@@ -44,3 +48,4 @@ module.exports.setName = setName;
 module.exports.clearName = clearName;
 module.exports.setText = setText;
 module.exports.clearText = clearText;
+module.exports.changesPending = false;
