@@ -37,15 +37,23 @@ StoryEditor.update = function () {
 
     if (app.selection.length == 0) {
         switch (true) {
-            case StoryEditor.activeStory instanceof Story && StoryEditor.window.changesPending:
-
-                StoryEditor.reference = undefined;
-                StoryEditor.activeStory = undefined;
+            case (StoryEditor.activeStory instanceof Story == true && StoryEditor.window.changesPending == true):
+            //commit, clear ui, clear module
         }
     }
 }
 
 
 StoryEditor.commitChanges = function(){
-    
+    var changes = q
+};
+
+StoryEditor.reset = function(){};
+
+function getUserInput(){
+    var text = StoryEditor.window.window.itempanel.input.text;
+    var changedText = StoryEditor.selectedComposer(text);
+    return "" + changedText;
 }
+
+function get
