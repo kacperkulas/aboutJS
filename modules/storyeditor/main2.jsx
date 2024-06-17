@@ -30,6 +30,11 @@ StoryEditor.selectedComposer = StoryEditor.composers.default;
 
 StoryEditor.start = function () {
     StoryEditor.listeners.push(app.addEventListener(Event.AFTER_SELECTION_CHANGED, selectionChanged, false));
+    if(StoryEditor.listeners.length > 0){ 
+        return true
+    }else{
+        return $.writeln("StoryEditor could not be started.")
+    }
 
 }
 
@@ -37,23 +42,64 @@ StoryEditor.update = function () {
 
     if (app.selection.length == 0) {
         switch (true) {
-            case (StoryEditor.activeStory instanceof Story == true && StoryEditor.window.changesPending == true):
-            //commit, clear ui, clear module
+            case (StoryEditor.window.changesPending == true):
+                //commit, clear ui, clear module
+                StoryEditor.commitChanges();
+                StoryEditor.window.clearInput();
+                StoryEditor.window.clearText();
+                StoryEditor.reference = null;
+                StoryEditor.activeStory = null;
+                break;
+
+            case (StoryEditor.window.changesPending == false):
+                break;
+        }
+    }else{
+        switch (true) {
+            case (StoryEditor.window.changesPending == false && StoryEditor.activeStory == null):
+                //commit, clear ui, clear module
+                StoryEditor.reference = getTextFrames(app.selection)[0];
+                StoryEditor.activeStory = StoryEditor.reference.parentStory;
+                StoryEditor.window.setText(StoryEditor.selectedComposer(StoryEditor.activeStory.contents));
+                var name = "Wątek " + StoryEditor.activeStory.id + " Obiekt: " + (StoryEditor.reference.name || StoryEditor.reference.constructor.name)+ " " + StoryEditor.reference.id;
+                StoryEditor.window.setName(name)
+                return StoryEditor.window.window.show();
+
+            case (StoryEditor.window.changesPending == false && StoryEditor.activeStory != null && StoryEditor.reference != getTextFrames(app.selection)[0]):
+                break;
         }
     }
 }
 
 
-StoryEditor.commitChanges = function(){
-    var changes = q
+StoryEditor.commitChanges = function () {
+    try {
+        var changes = getUserInput();
+        StoryEditor.activeStory.contents = changes;
+        return true
+    } catch (err) {
+        return false
+    }
 };
 
-StoryEditor.reset = function(){};
+StoryEditor.reset = function () { };
 
-function getUserInput(){
+function getUserInput() {
     var text = StoryEditor.window.window.itempanel.input.text;
     var changedText = StoryEditor.selectedComposer(text);
     return "" + changedText;
 }
 
-function get
+function getTextFrames(group) {
+    function tmap(item) {
+        if (item instanceof TextFrame) { return item } else { return null }
+    }
+    return group.map(function (element) {
+        if (typeof element.allPageItems != "undefined" && element.allPageItems.length > 0) {
+            return element.allPageItems.map(tmap).nonEmpty().unique();
+        } else {
+            return tmap(element);
+        }
+    }).flatten();
+}
+
