@@ -20,8 +20,13 @@ input.text = "aboutJS Story Editor v1.0";
 input.preferredSize.width = 400;
 input.preferredSize.height = 150;
 input.alignment = ["center", "fill"];
+
 input.onChanging = function(){
-    module.exports.changesPending = true;
+    module.exports.hasChanges = true;
+}
+
+window.onDeactivate = function(){
+    StoryEditor.commitChanges();
 }
 function setName(name) {
     itempanel.text = name;
@@ -39,7 +44,7 @@ function setText(string) {
 function clearText() {
     input.text = " ";
     input.enabled = false;
-    module.exports.changesPending = false;
+    module.exports.hasChanges = false;
 }
 
     
@@ -48,4 +53,5 @@ module.exports.setName = setName;
 module.exports.clearName = clearName;
 module.exports.setText = setText;
 module.exports.clearText = clearText;
-module.exports.changesPending = false;
+module.exports.hasChanges = false;
+

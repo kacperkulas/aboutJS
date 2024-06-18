@@ -3,10 +3,10 @@ StoryEditor.isValid = false;
 StoryEditor.reference = null;
 StoryEditor.activeStory = null;
 StoryEditor.window = require.local("storyeditor/window.jsx");
+StoryEditor.window.window.show()
 StoryEditor.listeners = []
 StoryEditor.handlers = new Object.EMPTY("event handlers");
-StoryEditor.handlers.selectionChanged = function ()
-StoryEditor.composers = Object.EMPTY("string composers");
+StoryEditor.composers = new Object.EMPTY("string composers");
 StoryEditor.composers.default = function defaultComposer() {
     var args = Array.prototype.slice.call(arguments);
     var data = args[0];
@@ -28,51 +28,50 @@ StoryEditor.selectedComposer = StoryEditor.composers.default;
 
 
 
-StoryEditor.start = function () {
-    StoryEditor.listeners.push(app.addEventListener(Event.AFTER_SELECTION_CHANGED, selectionChanged, false));
-    if(StoryEditor.listeners.length > 0){ 
-        return true
-    }else{
-        return $.writeln("StoryEditor could not be started.")
+
+StoryEditor.update = function update() {
+
+    if (app.selection.length = 0) {
+       switch(true){
+        case ((!!StoryEditor.activeStory == true) && StoryEditor.window.hasChanges == true):
+            _set();
+            _clear()
+            break;
+        case ((!!StoryEditor.activeStory == true) && StoryEditor.window.hasChanges == false):
+            _clear()
+            break;
+        case (!!StoryEditor.activeStory == false):
+            break;
+       }
+       return StoryEditor.window.window.hide()
     }
 
-}
-
-StoryEditor.update = function () {
-
-    if (app.selection.length == 0) {
-        switch (true) {
-            case (StoryEditor.window.changesPending == true):
-                //commit, clear ui, clear module
-                StoryEditor.commitChanges();
-                StoryEditor.window.clearInput();
-                StoryEditor.window.clearText();
-                StoryEditor.reference = null;
-                StoryEditor.activeStory = null;
-                break;
-
-            case (StoryEditor.window.changesPending == false):
-                break;
+    if (app.selection.length > 0) {
+        if(getTextFrames(app.selection).length == 0){
+            return
         }
-    }else{
-        switch (true) {
-            case (StoryEditor.window.changesPending == false && StoryEditor.activeStory == null):
-                //commit, clear ui, clear module
-                StoryEditor.reference = getTextFrames(app.selection)[0];
-                StoryEditor.activeStory = StoryEditor.reference.parentStory;
-                StoryEditor.window.setText(StoryEditor.selectedComposer(StoryEditor.activeStory.contents));
-                var name = "Wątek " + StoryEditor.activeStory.id + " Obiekt: " + (StoryEditor.reference.name || StoryEditor.reference.constructor.name)+ " " + StoryEditor.reference.id;
-                StoryEditor.window.setName(name)
-                return StoryEditor.window.window.show();
 
-            case (StoryEditor.window.changesPending == false && StoryEditor.activeStory != null && StoryEditor.reference != getTextFrames(app.selection)[0]):
-                break;
-        }
+       switch(true){
+        case ((!!StoryEditor.activeStory == true) && StoryEditor.window.hasChanges == true):
+            _set();
+            _clear();
+            _get();
+            break;
+        case ((!!StoryEditor.activeStory == true) && StoryEditor.window.hasChanges == false):
+            _clear();
+            _get();
+            break;
+        case (!!StoryEditor.activeStory == false):
+            _get();
+            break;
+       }
+       return StoryEditor.window.window.show();
     }
+    
 }
 
 
-StoryEditor.commitChanges = function () {
+StoryEditor.commitChanges = function  commit() {
     try {
         var changes = getUserInput();
         StoryEditor.activeStory.contents = changes;
@@ -102,4 +101,39 @@ function getTextFrames(group) {
         }
     }).flatten();
 }
+function _clear() {
+    StoryEditor.window.clearText();
+    StoryEditor.window.clearName();
+    StoryEditor.reference = null;
+    StoryEditor.activeStory = null;
+};
 
+function _set() {
+    StoryEditor.commitChanges();
+    _clear();
+};
+
+
+function _get() {
+    StoryEditor.reference = getTextFrames(app.selection)[0];
+    StoryEditor.activeStory = StoryEditor.reference.parentStory;
+    StoryEditor.window.setText(StoryEditor.selectedComposer(StoryEditor.activeStory.contents));
+    var name = "W\u0105tek " + StoryEditor.activeStory.id + " Obiekt: " + (StoryEditor.reference.name || StoryEditor.reference.constructor.name) + " " + StoryEditor.reference.id;
+    StoryEditor.window.setName(name)
+    return StoryEditor.window.window.show();
+}
+
+
+
+StoryEditor.start = function start() {
+    StoryEditor.listeners.push(app.addEventListener(Event.AFTER_SELECTION_CHANGED, StoryEditor.update, false));
+    if (StoryEditor.listeners.length > 0) {
+        StoryEditor.isValid = true;
+        return true
+    } else {
+        return $.writeln("StoryEditor could not be started.")
+    }
+
+}
+//===========
+module.exports = StoryEditor;
