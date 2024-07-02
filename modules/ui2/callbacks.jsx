@@ -8,12 +8,8 @@ function windowCB(){
     }
     instance.window.onDeactivate = function(){
         return instance.window.close();
-    }
-    // instance.window.onClose = function(){
-    //     instance.groups.forEach(function(g){
-    //         instance.results.push(g.control.text)
-    //     })
-    // }
+    };
+    instance.window.addEventListener("click", function(event){if(event.detail == 2)return instance.window.close();});
 };
 
 function lastcontrolCB(){
@@ -22,6 +18,7 @@ function lastcontrolCB(){
         instance.window.close();
     }
 }
+
 
 function initCallbacks(){
     var target = this;

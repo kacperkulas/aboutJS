@@ -102,8 +102,9 @@ function getTextFrames(group) {
     }).flatten();
 }
 function _clear() {
-    StoryEditor.window.clearText();
-    StoryEditor.window.clearName();
+    StoryEditor.window.window.itempanel.input.text = "";
+    StoryEditor.window.window.itempanel.text = "brak zaznaczenia";
+
     StoryEditor.reference = null;
     StoryEditor.activeStory = null;
 };

@@ -20,38 +20,43 @@ input.text = "aboutJS Story Editor v1.0";
 input.preferredSize.width = 400;
 input.preferredSize.height = 150;
 input.alignment = ["center", "fill"];
+input.addEventListener("keyup", kbdHandler);
 
-input.onChanging = function(){
-    module.exports.hasChanges = true;
+function clr(){
+    window.itempanel.text = "Brak zaznaczenia"
+    window.input.text = String.EOS;
 }
 
-window.onDeactivate = function(){
-    StoryEditor.commitChanges();
-}
-function setName(name) {
-    itempanel.text = name;
+function put(paneltxt, inputtxt){
+    window.itempanel.text = paneltxt |  window.itempanel.text
+    window.input.text = inputtxt| window.input.text;
+};
+
+function apnd(str){
+    window.input.text = window.input.text.replace(String.EOS, "") + str.addControlCharacters();
 }
 
-function clearName() {
-    itempanel.text = "Brak zaznaczenia";
+function dltlast(){
+    window.input.text = window.input.text.replace(/.\uFE5F$/gi, "\uFE5F");
 }
 
-function setText(string) {
-    input.text = string;
-    input.enabled = true;
+function kbdHandler(keypress){
+    if(!(keypress instanceof UIEvent)){return};
+    switch(keypress.keyName){
+        case "Enter":
+            switch(true){
+                case (keypress.ctrlKey && keypress.shiftKey):
+                    //commit
+                    clr();
+                    return
+                case keypress.shiftKey:
+                    apnd("\n")
+                    return
+                
+            }
+    }
 }
 
-function clearText() {
-    input.text = " ";
-    input.enabled = false;
-    module.exports.hasChanges = false;
-}
-
-    
 module.exports.window = window;
-module.exports.setName = setName;
-module.exports.clearName = clearName;
-module.exports.setText = setText;
-module.exports.clearText = clearText;
-module.exports.hasChanges = false;
+module.exports.put = put;
 

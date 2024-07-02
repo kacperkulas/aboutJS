@@ -59,6 +59,11 @@ function singleET(text) {
     control.preferredSize.width = defaults.controlWidth;
     control.preferredSize.height = defaults.lineHeight;
     control.alignment = ["left", "fill"];
+    control.addEventListener("keydown", function(kbevent){
+        if(kbevent.metaKey==true && kbevent.keyName == "Enter"){
+            this.window.close();
+        }
+    })
     return control;
 };
 
@@ -69,6 +74,11 @@ function multiET(text) {
     control.preferredSize.width = defaults.controlWidth;
     control.preferredSize.height = defaults.lineHeight * (text.lines().length);
     control.alignment = ["left", "fill"];
+    control.addEventListener("keydown", function(kbevent){
+        if(kbevent.metaKey==true && kbevent.keyName == "Enter"){
+            this.window.close();
+        }
+    })
     return control;
 };
 

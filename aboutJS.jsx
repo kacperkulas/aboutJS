@@ -278,6 +278,9 @@ String.prototype.toUnicode = function () {
 String.prototype.words = function () {
     return this.match(/\b\w+?\b/gmi);
 }
+String.prototype.characters = function () {
+    return Array.prototype.slice.call(this);
+}
 String.prototype.sentences = function () {
     return this.split(". ");
 }
@@ -307,6 +310,25 @@ String.prototype.pad = function (side, to, using) {
     }
 };
 
+String.prototype.addControlChars = function () {
+    return this.characters().map(function (chara) {
+        if (typeof String.controlCharacters[chara] == "undefined") {
+            return chara
+        } else {
+            return String.controlCharacters[chara]
+        }
+    }).join("").replace(/\u00AC\u00B6/g, "\u00AC").replace(/\u00B6\u00AC/g, "\u00B6").replace(/\u00AC\u00AC/g, "\u00AC").replace(/\u00B6\u00B6/g, "\u00B6").remove("\uFE5F") + "\uFE5F"
+}
+
+String.prototype.removeControlChars = function () {
+    var _rvrscontrols = Object.entries(String.controlCharacters).map(function (e) { return e.reverse() });
+    var _str = this//.toUnicode();
+    _rvrscontrols.forEach(function (r) {
+        _str = _str.replace(RegExp(r[0].toUnicode(), "gi"), r[1]);
+    })
+    return _str.slice(0,-1);
+}
+
 String.EMPTY = "\u200B";
 String.CIRCLE = "\u25CF";
 String.TRIANGLE_RIGHT = "\u25B6";
@@ -317,6 +339,17 @@ String.SHADE1 = "\u2591";
 String.SHADE2 = "\u2592";
 String.SHADE3 = "\u2593";
 String.SHADE4 = "\u2588";
+String.controlCharacters = {
+    "\n": "\u00AC\n",
+    "\r": "\u00B6\n",
+    "\x03": "\u005C",
+    " ": "\u00B7",
+    "\u00A0": "\u2227",
+    "\uFFFC": "\u2693",
+    "\u00AC\u00B6" : "\u00AC",
+    "\u00B6\u00AC" : "\u00B6",
+};
+String.EOS = "\uFE5F";
 
 ///////////////////////(COMMONJS/NODE)///////////////////////
 

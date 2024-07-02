@@ -2,6 +2,10 @@
  * Description
  * @param {any} "./formats.json"
  */
+/**
+ * Description
+ * @param {any} "./formats.json"
+ */
 var ad = app.activeDocument,
     aw = app.activeWindow,
     ap = aw.activePage,
