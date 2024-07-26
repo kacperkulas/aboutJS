@@ -87,9 +87,18 @@ Array.prototype.flatten = function () {
     }
     return ret;
 }
-Array.prototype.get = function (key) {
+Array.prototype.get = function (key, args) {
+    var scope = this;
     return this.map(function (e) {
         if (Object.prototype.hasOwnProperty.call(e, key) == true) {
+            if(typeof e[key] == "function" && args != null){
+                var rtn = e[key].apply(scope, args);
+                if(typeof rtn != "undefined"){
+                    return rtn;
+                }else{
+                    return null
+                }
+            }
             return e[key];
         } else {
             return null
@@ -411,7 +420,7 @@ function require(id) {
 
 require.paths = [
     __root + "/modules/core",
-    __root + "/scripts",
+    //__root + "/scripts",
     __root + "/modules",
     __local + "/modules",
     __root
@@ -613,7 +622,7 @@ require.resolve = function (id) {
     }
 
     if (path == null) {
-        throw Error("ResolveError: identifier could not be resolved to a valid filesystem path.")
+        throw Error("ResolveError: ("+id+")\n identifier could not be resolved to a valid filesystem path.")
     }
 
     if (path.constructor.name == "Array") {
