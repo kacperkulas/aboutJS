@@ -670,6 +670,7 @@ var JSON = require("JSON");
 
 var aboutJS = new Object.EMPTY("aboutJS Framework Object");
 aboutJS.globals = "Module, require, JSON, log, __local, __root, ad, ap, al, aw"
+aboutJS.cache = Object.EMPTY("runtime cache");
 aboutJS.modules = require.cache;
 aboutJS.log = new require("log");
 aboutJS.beep = function () { app.doScript("beep", ScriptLanguage.APPLESCRIPT_LANGUAGE); };

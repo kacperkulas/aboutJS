@@ -1,8 +1,8 @@
 {
   "include": [
     "./**/*",
-    "/Users/kacper.kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/InDesign/2018/**/*",
-    "/Users/kacper.kulas/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/shared/**/*"
+    "/Users/HP/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/InDesign/2018/**/*",
+    "/Users/HP/.vscode/extensions/il-harper.vscode-types-for-adobe-0.1.1/node_modules/types-for-adobe/shared/**/*"
 , ".old/modules"  ],
   "compilerOptions": {
     "lib": ["ES5"], //ultra ważne! Kompilator ts domyślnie wpycha wszystko związane z js - ES6, ESNext, DOM przeglądarek... ES5 = ES3 + ES5

@@ -4,3 +4,4 @@ types/JavaScript.d.ts
 types/PlugPlugExternalObject.d.ts
 types/ScriptUI.d.ts
 utils
+jsconfig.json

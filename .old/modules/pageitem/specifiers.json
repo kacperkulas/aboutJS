@@ -33,3 +33,14 @@
     "\\x29":"]",
     "\\x2e":""
 }
+
+piktogramName:
+przy zakupie
+sztuk sztuk "/text-frame[@name=%1]/paragraph[1]/word[0]"
+i
+wielokrotności
+netto za szt "/text-frame[@name=%1]/paragraph[4]/word[0]"
+brutto z vat "/text-frame[@name=%1]/paragraph[5]/word[0]"
+
+przy zakupie
+24 szt
