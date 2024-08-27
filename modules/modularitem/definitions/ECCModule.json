@@ -1,0 +1,60 @@
+{
+  "imagePaths": [
+    "/Volumes/lublin/_EUROCASH/EUROCASH FOTO/",
+    "//svnas005.local/lublin/_EUROCASH/EUROCASH FOTO/"
+  ],
+  "fields": {
+    "netto": {
+      "name": "netto",
+      "value": "",
+      "set": {
+        "key": "contents",
+        "address": "/text-frame[@name=cenowka]/word[0]"
+      },
+      "get": {
+        "key": "contents",
+        "address": "/text-frame[@name=cenowka]/word[0]"
+      }
+    },
+    "brutto": {
+      "name": "brutto",
+      "value": "",
+      "set": {
+        "key": "contents",
+        "address": "/text-frame[@name=cenowka]/word[1]"
+      },
+      "get": {
+        "key": "contents",
+        "address": "/text-frame[@name=cenowka]/word[1]"
+      }
+    },
+    "foto": {
+      "name": "foto",
+      "value": "",
+      "set": {
+        "key": "",
+        "address": "/rectangle[@name=foto]",
+        "modifier": "setFoto",
+        "methods": "modularitem/definitions/ECCModule.jsx"
+      },
+      "get": {
+        "key": "linkResourceURI",
+        "address": "/rectangle[@name=foto]/image[0]/link[0]",
+        "modifier": "getFoto",
+        "methods": "modularitem/definitions/ECCModule.jsx"
+      }
+    },
+    "jednostka": {
+      "name": "jednostka",
+      "value": "",
+      "set": {
+        "key": "contents",
+        "address": "/text-frame[@name=jednostka]/word[1]"
+      },
+      "get": {
+        "key": "contents",
+        "address": "/text-frame[@name=jednostka]/word[1]"
+      }
+    }
+  }
+}

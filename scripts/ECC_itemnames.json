@@ -1,0 +1,35 @@
+{
+  "names": {
+    "MODULEGROUP": "",
+    "OPIS": "",
+    "CENA": "",
+    "FOTO": "",
+    "UWAGI": "",
+    "AKCJA": "",
+    "PIKTOGRAMY": "",
+    "TLO": ""
+  },
+  "bounds": {
+    "megaokazja": {
+      "left": [0, 0, 0, 0],
+      "right": [0, 0, 0, 0]
+    }
+  },
+  "replacements":{
+    "opis":{
+        "}":"wszystkie rodzaje",
+        "]" : "różne rodzaje",
+        " z " : " z ",
+        " do " : " do ",
+        " w " : " w ",
+        " i " : " i "
+    }
+  },
+  "piktogramy":{
+    "PZ":{
+        "library" : "ECC.indl",
+        "assetName":"piktogramPZ",
+        
+    }
+  }
+}
