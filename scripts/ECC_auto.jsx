@@ -1,24 +1,41 @@
 //@targetengine "aboutJS"
+var scope = this;
 var moduleSorter = require.local("geometry").topleftComparator;
-var modulePositions = []; //TODO
+var modulePositions = [
+    "5.000000000,5.000000000,53.00000000,71.00000000",
+    "5.000000000,74.50000000,53.00000000,140.5000000",
+    "5.000000000,144.0000000,53.00000000,210.0000000",
+    "56.70000000,5.000000000,104.7000000,71.00000000",
+    "56.70000000,74.50000000,104.7000000,140.5000000",
+    "56.70000000,144.0000000,104.7000000,210.0000000",
+    "108.5000000,5.000000000,156.5000000,71.00000000",
+    "108.5000000,74.50000000,156.5000000,140.5000000",
+    "108.5000000,144.0000000,156.5000000,210.0000000",
+    "160.2500000,5.000000000,208.2500000,71.00000000",
+    "160.2500000,74.50000000,208.2500000,140.5000000",
+    "160.2500000,144.0000000,208.2500000,210.0000000",
+    "212.0000000,5.000000000,260.0000000,71.00000000",
+    "212.0000000,74.50000000,260.0000000,140.5000000",
+    "212.0000000,144.0000000,260.0000000,210.0000000"
+]; //TODO
 var serverPath = "/Volumes/lublin/_EUROCASH/EUROCASH FOTO/%index%.tif"
 var objectPath = "/Volumes/lublin/_EUROCASH/GAZETKI/_ECCC/MASTER/ZASOBY/OBIEKTY/%object%.idms"
-var Get = {
-    object: function (object) { var elementFile = File(objectPath.replace("%object%", object)); if (elementFile.exists) { return elementFile } else { return null } },
-    modulesOnPage: function (page) { return page.groups.everyItem().getElements().whose({ name: "grupaModul" }) },
-    description: function (group) { return group.textFrames.itemByName("opis") },
-    annotations: function (group) { return group.textFrames.itemByName("uwagi").contents },
-    type: function (group) { return Get.annotations(group).match(/(?:R:).?(?:\r)/i)[0] },
-    assignedImage: function (group) { return Get.annotations(group).match(/(?:F:).?(?:\r)/i)[0] },
-    linkedImage: function (group) { return group.rectangles.itemByName("foto").links[0].linkResourceURI.split("/").pop().replace(".tif", "") },
-    link: function (group) { return group.rectangles.itemByName("foto").links[0] },
-    imageFrame: function (group) { return group.rectangles.itemByName("foto") },
-    campaignTagFrame: function (group) { group.rectangles.itemByName("akcja") },
-    pictogramsFrame: function (group) { group.rectangles.itemByName("piktogramy") },
-    backgroundStyle: function (group) { group.pageItems.itemByName("tlo").appliedObjectStyle },
-    position: function (group) { group.pageItems.itemByName("tlo").geometricBounds },
-    positionOnPage: function (group) { return modulePositions.indexOf(Get.position(group)) },
-    promotions: function (group) {
+var Get = {};
+    Get.object = function (object) { var elementFile = File(objectPath.replace("%object%", object)); if (elementFile.exists) { return elementFile } else { return null } }
+    Get.modulesOnPage = function (page) { return page.groups.everyItem().getElements().whose({ name: "grupaModul" }) }
+    Get.description = function (group) { return group.textFrames.itemByName("opis") }
+    Get.annotations = function (group) { return group.textFrames.itemByName("uwagi").contents }
+    Get.type = function (group) { return Get.annotations(group).match(/(?:R:).?(?:\r)/i)[0] }
+    Get.assignedImage = function (group) { return Get.annotations(group).match(/(?:F:).?(?:\r)/i)[0] }
+    Get.linkedImage = function (group) { return group.rectangles.itemByName("foto").links[0].linkResourceURI.split("/").pop().replace(".tif", "") }
+    Get.link = function (group) { return group.rectangles.itemByName("foto").links[0] }
+    Get.imageFrame = function (group) { return group.rectangles.itemByName("foto") }
+    Get.campaignTagFrame = function (group) { return group.rectangles.itemByName("akcja") }
+    Get.pictogramsFrame = function (group) { return group.rectangles.itemByName("piktogramy") }
+    Get.backgroundStyle = function (group) {return group.pageItems.itemByName("tlo").appliedObjectStyle }
+    Get.position = function (group) { return (group.pageItems.itemByName("tlo").geometricBounds.map(function(e){return e.toPrecision(10)}).join(",")) }
+    Get.positionOnPage = function (group) { return modulePositions.indexOf(Get.position(group)) }
+    Get.promotions = function (group) {
         var uwagi = Get.annotations(group);
         var promo = ["Akcja", "MarkaWlasna", "PZCena", "PZRabat", "Regio", "Nowosc", "CenaZa"]; //TODO
         var searches = [
@@ -36,15 +53,15 @@ var Get = {
             }
         }).nonEmpty();
         return [result].flatten();
-    },
-    promotionData: function (group) {
+    }
+    Get.promotionData = function (group) {
         var uwagi = Get.annotations(group);
         return uwagi.toLowerCase().match(/\d+/gmi)
-    },
-    pricetag: function (group) { return group.pageItems.itemByName("cenowka") },
-    perUnit: function (group) { return Get.pricetag(group).textFrames.itemByName("jednostka").words[1].contents }
+    }
+    Get.pricetag = function (group) { return group.groups.itemByName("cenowka") }
+    Get.perUnit = function (group) { return Get.pricetag(group).textFrames.itemByName("jednostka").words[1].contents }
 
-}
+
 
 var Set = {
     promotionData: function (group, data) {
@@ -104,8 +121,8 @@ var Is = {
 }
 
 var BackgroundStyles = {
-    standard: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("standard") },//TODO:grupa: modul, styl standard
-    megaokazja: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("megaokazja") },//TODO:grupa: modul, styl standard
+    standard: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("standard") }(),//TODO:grupa: modul, styl standard
+    megaokazja: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("megaokazja") }(),//TODO:grupa: modul, styl standard
 }
 
 
