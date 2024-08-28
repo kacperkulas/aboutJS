@@ -19,111 +19,133 @@ var modulePositions = [
     "212.0000000,144.0000000,260.0000000,210.0000000"
 ]; //TODO
 var serverPath = "/Volumes/lublin/_EUROCASH/EUROCASH FOTO/%index%.tif"
-var objectPath = "/Volumes/lublin/_EUROCASH/GAZETKI/_ECCC/MASTER/ZASOBY/OBIEKTY/%object%.idms"
+var objectPath = "/Volumes/lublin/_EUROCASH/GAZETKI/_ECCC/MASTER/ZASOBY/ECCC.indl"
 var Get = {};
-    Get.object = function (object) { var elementFile = File(objectPath.replace("%object%", object)); if (elementFile.exists) { return elementFile } else { return null } }
-    Get.modulesOnPage = function (page) { return page.groups.everyItem().getElements().whose({ name: "grupaModul" }) }
-    Get.description = function (group) { return group.textFrames.itemByName("opis") }
-    Get.annotations = function (group) { return group.textFrames.itemByName("uwagi").contents }
-    Get.type = function (group) { return Get.annotations(group).match(/(?:R:).?(?:\r)/i)[0] }
-    Get.assignedImage = function (group) { return Get.annotations(group).match(/(?:F:).?(?:\r)/i)[0] }
-    Get.linkedImage = function (group) { return group.rectangles.itemByName("foto").links[0].linkResourceURI.split("/").pop().replace(".tif", "") }
-    Get.link = function (group) { return group.rectangles.itemByName("foto").links[0] }
-    Get.imageFrame = function (group) { return group.rectangles.itemByName("foto") }
-    Get.campaignTagFrame = function (group) { return group.rectangles.itemByName("akcja") }
-    Get.pictogramsFrame = function (group) { return group.rectangles.itemByName("piktogramy") }
-    Get.backgroundStyle = function (group) {return group.pageItems.itemByName("tlo").appliedObjectStyle }
-    Get.position = function (group) { return (group.pageItems.itemByName("tlo").geometricBounds.map(function(e){return e.toPrecision(10)}).join(",")) }
-    Get.positionOnPage = function (group) { return modulePositions.indexOf(Get.position(group)) }
-    Get.promotions = function (group) {
-        var uwagi = Get.annotations(group);
-        var promo = ["Akcja", "MarkaWlasna", "PZCena", "PZRabat", "Regio", "Nowosc", "CenaZa"]; //TODO
-        var searches = [
-            uwagi.toLowerCase().indexOf("a;") != -1,
-            uwagi.toLowerCase().indexOf("mw;") != -1,
-            (uwagi.toLowerCase().indexOf("przy zakupie") != -1) && (uwagi.toLowerCase().indexOf("rabat") == -1),
-            (uwagi.toLowerCase().indexOf("przy zakupie") != -1) && (uwagi.toLowerCase().indexOf("rabat") != -1),
-            uwagi.toLowerCase().indexOf("regio;") != -1,
-            uwagi.toLowerCase().indexOf("nowo;") != -1,
-            uwagi.toLowerCase().indexOf("za ") != -1
-        ];
-        var result = searches.map(function (found, i) {
-            if (found == true) {
-                return promo[i]
-            }
-        }).nonEmpty();
-        return [result].flatten();
-    }
-    Get.promotionData = function (group) {
-        var uwagi = Get.annotations(group);
-        return uwagi.toLowerCase().match(/\d+/gmi)
-    }
-    Get.pricetag = function (group) { return group.groups.itemByName("cenowka") }
-    Get.perUnit = function (group) { return Get.pricetag(group).textFrames.itemByName("jednostka").words[1].contents }
-
-
-
-var Set = {
-    promotionData: function (group, data) {
-        var pictogram = Get.pictogramsFrame(group).pageItems.everyItem().getElements().whose(function (p) { return p.name.indexOf("PZ") != -1 }).firstItem();
-        pictogram.textFrames.itemByName("warunek").words[0].contents = data[0];
-        pictogram.textFrames.itemByName("wartosc").words[0].contents = data[1]; //TODO
-    },
-    promotion: function (group, promotions) {
-        promotions.forEach(function (promotion) {
-            switch (promotion) {
-                case "CenaZa":
-                    var ref = Get.perUnit(group);
-                    ref = "kg:"
-                    return
-                case "Akcja":
-                    return Get.campaignTagFrame(group).fit(FitOptions.FRAME_TO_CONTENT);
-                case "null":
-                case "undefined":
-                case "":
-                    return;
-                default:
-                    return Get.pictogramsFrame(group).place(Get.object(promotion));
-            }
-        })
-    },
-    linkedImage: function (group, imageIndex) {
-        var foto = Get.imageFrame(group);
-        var file = File(serverPath.replace("%index%", imageIndex));
-        if (foto.isValid && file.exists) {
-            foto.place(file)
+Get.library = function () {
+    var libref = app.libraries.itemByName("ECCC.indl");
+    if (libref.isValid) { return libref } else {
+        var privatePath = __local + "/ECCC.indl";
+        if (File(privatePath).exists == false || new Date(File(privatePath).created).getTime() != new Date(File(objectPath).created).getTime) {
+            File(objectPath).copy(privatePath);
+            app.libraries.add(File(privatePath));
+            return Get.library();
         }
-        if (foto.isValid && !(file.exists)) {
-            foto.place(Get.object("brak"));
-            foto.recompose();
-            foto.textFrames[0].insertionPoints.lastItem().contents = imageIndex;
+    }
+}
+Get.object = function (object) { var elementFile = File(objectPath.replace("%object%", object)); if (elementFile.exists) { return elementFile } else { return null } }
+Get.modulesOnPage = function (page) { return page.groups.everyItem().getElements().whose({ name: "grupaModul" }) }
+Get.description = function (group) { return group.textFrames.itemByName("opis") }
+Get.annotations = function (group) { return group.textFrames.itemByName("uwagi").contents }
+
+Get.link = function (group) { var rect = group.rectangles.itemByName("foto"); if(rect.graphics[0].isValid == true){return rect.graphics[0].itemLink}else{return null}}
+Get.imageFrame = function (group) { return group.rectangles.itemByName("foto") }
+Get.campaignTagFrame = function (group) { var pt = Get.pricetag(group); return pt.rectangles.itemByName("akcja") }
+Get.pictogramsFrame = function (group) { return Get.pricetag(group).textFrames.itemByName("piktogramy") }
+Get.backgroundStyle = function (group) { return group.pageItems.itemByName("tlo").appliedObjectStyle }
+Get.position = function (group) { return (group.pageItems.itemByName("tlo").geometricBounds.map(function (e) { return e.toPrecision(10) }).join(",")) }
+Get.positionOnPage = function (group) { return modulePositions.indexOf(Get.position(group)) }
+Get.PZType = function(group){
+    var uwagi = Get.annotations(group).toLowerCase();
+    switch(true){
+        case uwagi.includes("wielokrotn"):
+            if(uwagi.includes("rabat")){
+                return "PZwr"
+            }else{
+                return "PZwc"
+            }
+        case uwagi.includes("min"):
+            if(uwagi.includes("rabat")){
+                return "PZmr"
+            }else{
+                return "PZmc"
+            }
+        default:
+            if(uwagi.includes("rabat")){
+                return "PZr"
+            }else{
+                return "PZc"
+            }
+    }
+}
+Get.promotions = function (group) {
+   var uwagi = Get.annotations(group).paragraphs().lastItem().toLowerCase();
+   var promos = [];
+   var searches = [
+    "m;",
+    "nowość",
+    "przy zakupie",
+    "pakiet"
+   ];
+   var assets = [
+    "Regio","Nowosc", "PZ", "Pakiet"
+   ]
+   searches.forEach(function(s, i){
+    if(uwagi.indexOf(s) != -1){
+        if(assets[i] == "PZ"){
+            promos.push(Get.PZType(group));
+        }else{
+            promos.push(assets[i])
         }
-    },
-    missingImage: function (group, imageIndex) {
-        var foto = Get.imageFrame(group);
-        foto.place(Get.object("brak"));
-        foto.recompose();
-        foto.textFrames[0].insertionPoints.lastItem().contents = imageIndex;
     }
-
+   });
+   return promos;
 }
+Get.promotionData = function (group) {
+    var uwagi = Get.annotations(group).paragraphs().lastItem();
+    return uwagi.toLowerCase().match(/\d+/gmi)
+}
+Get.pricetag = function (group) { return group.groups.itemByName("cenowka") }
+Get.perUnit = function (group) { return Get.pricetag(group).textFrames.itemByName("jednostka").words[1]}
 
-var Is = {
-    empty: function (group) {
-        var tests = (
-            Get.pricetag(group).contents == "\r\uFFFC\uFFFC" &&
-            Get.link(group).isValid == false &&
-            Get.description(group).contents == "\r"
-        )
-        if (!tests) { return true } else { return false };
+var Set = {};
+Set.promotionData = function (group, data) {
+    var pictogram = Get.pictogramsFrame(group).pageItems.everyItem().getElements().whose(function (p) { return p.name.indexOf("PZ") != -1 }).firstItem();
+    if(!!pictogram == false){return}
+    pictogram.textFrames.itemByName("warunek").words[0].contents = data[0];
+    pictogram.textFrames.itemByName("wartosc").words[0].contents = data[1]; //TODO
+};
+Set.promotions = function(group){
+    var promos = Get.promotions(group);
+    var data = Get.promotionData(group);
+    var frame = Get.pictogramsFrame(group);
+    var lib = Get.library();
+    promos.forEach(function(promo){
+        var pict = lib.assets.itemByName(promo).placeAsset(frame.insertionPoints.lastItem())[0];
+    })
+    Set.promotionData(group, data);
+
+    var akcjaFrame = Get.campaignTagFrame(group);
+    var uwagi = Get.annotations(group).paragraphs().lastItem();
+    if(uwagi.indexOf("A;") !=-1){
+        akcjaFrame.fit(FitOptions.FRAME_TO_CONTENT);
+    }else{
+        akcjaFrame.remove()
     }
-
+}
+Set.placeMissing = function(group, index){
+    var link = Get.link(group);
+    if(!!link == false){
+        var asset = Get.library().assets.itemByName("brak");
+        Get.imageFrame(group).frameFittingOptions.fittingOnEmptyFrame = EmptyFrameFittingOptions.PROPORTIONALLY
+        var frame = Get.imageFrame(group).textFrames.add();
+        frame.textFramePreferences.verticalJustification = VerticalJustification.CENTER_ALIGN;
+        var item = asset.placeAsset(frame.insertionPoints.firstItem())[0];
+        item.paragraphs[0].words[0].contents = String(index);
+    };
 }
 
-var BackgroundStyles = {
-    standard: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("standard") }(),//TODO:grupa: modul, styl standard
-    megaokazja: function () { app.activeDocument.objectStyleGroups.itemByName("modul").objectStyles.itemByName("megaokazja") }(),//TODO:grupa: modul, styl standard
+Set.megaokazja = function(group){
+   
+    var lib = Get.library();
+    var assetLeft = lib.assets.itemByName("MegaOkazja_lewy");
+    var assetRight = lib.assets.itemByName("MegaOkazja_prawy");
+    if(group.parentPage.side == PageSideOptions.LEFT_HAND){
+        assetLeft.placeAsset(app.activeDocument);
+    }else{
+        assetRight.placeAsset(app.activeDocument);
+    }
 }
+
 
 
 var moduleCount;
@@ -147,80 +169,80 @@ function preflight() {
     preflightDone = true;
 }
 
-function process() {
+// function process() {
 
-    if(preflightDone == false){
-        return
-    }
-    var onModule = 1;
-    var task = app.idleTasks.add();
-    task.name = "ECC: Przetwarzanie, " + onModule + "/" + moduleCount;
-    task.sleep = 1000;
-    task.addEventListener(IdleEvent.ON_IDLE, function () {
-        var processedModule = app.activeDocument.modules[onModule - 1];
-        //1)jesli modul jest drugi na stronie - to wypierdol o ile jest pusty
-        if (Get.positionOnPage(processedModule) == 1 && Is.empty(processedModule)) {
-            processedModule.remove();
-        }
+//     if (preflightDone == false) {
+//         return
+//     }
+//     var onModule = 1;
+//     var task = app.idleTasks.add();
+//     task.name = "ECC: Przetwarzanie, " + onModule + "/" + moduleCount;
+//     task.sleep = 1000;
+//     task.addEventListener(IdleEvent.ON_IDLE, function () {
+//         var processedModule = app.activeDocument.modules[onModule - 1];
+//         //1)jesli modul jest drugi na stronie - to wypierdol o ile jest pusty
+//         if (Get.positionOnPage(processedModule) == 1 && Is.empty(processedModule)) {
+//             processedModule.remove();
+//         }
 
-        //2)jesli modul jest pierwszy na stronie i ma typ "pasek" to nadaj styl "megaokazja" na tlo i przesun na modul 2 
-        //jesli stona jest nieparzysta lub zostaw jesli jest parzysta
-        if (Get.positionOnPage(processedModule) == 0 && Get.type(processedModule) == "pasek") {
-            Get.backgroundStyle(processedModule) = BackgroundStyles.megaokazja();
-            if (processedModule.parentPage.side == PageSideOptions.LEFT_HAND) {
-                Get.position(processedModule) = modulePositions[1]
-            }
-        }
+//         //2)jesli modul jest pierwszy na stronie i ma typ "pasek" to nadaj styl "megaokazja" na tlo i przesun na modul 2 
+//         //jesli stona jest nieparzysta lub zostaw jesli jest parzysta
+//         if (Get.positionOnPage(processedModule) == 0 && Get.type(processedModule) == "pasek") {
+//             Get.backgroundStyle(processedModule) = BackgroundStyles.megaokazja();
+//             if (processedModule.parentPage.side == PageSideOptions.LEFT_HAND) {
+//                 Get.position(processedModule) = modulePositions[1]
+//             }
+//         }
 
-        //3)jesli modul jest trzeci na stronie to przesun na 1 
-        //jesli strona jest nieparzysta lub zostaw jeśli jest parzysta
-        if (Get.positionOnPage(processedModule) == 2 && processedModule.parentPage.side == PageSideOptions.LEFT_HAND) {
-            Get.position(processedModule) = modulePositions[0];
-        }
+//         //3)jesli modul jest trzeci na stronie to przesun na 1 
+//         //jesli strona jest nieparzysta lub zostaw jeśli jest parzysta
+//         if (Get.positionOnPage(processedModule) == 2 && processedModule.parentPage.side == PageSideOptions.LEFT_HAND) {
+//             Get.position(processedModule) = modulePositions[0];
+//         }
 
-        //4)sprawdz czy nie pusty, jeśli pusty to sprawdz czy type to reklama i posiada indeks,
-        //jeśli nie pusty to zostaw, jeśli pusty opis, cenowka i foto to wypierdol
-        if (Is.empty(processedModule)) {
-            if (Get.type(processedModule).indexOf("rekl") == -1 || Get.annotations(processedModule).indexOf("F:\r") != -1) {
-                processedModule.remove();
-            }
-        }
+//         //4)sprawdz czy nie pusty, jeśli pusty to sprawdz czy type to reklama i posiada indeks,
+//         //jeśli nie pusty to zostaw, jeśli pusty opis, cenowka i foto to wypierdol
+//         if (Is.empty(processedModule)) {
+//             if (Get.type(processedModule).indexOf("rekl") == -1 || Get.annotations(processedModule).indexOf("F:\r") != -1) {
+//                 processedModule.remove();
+//             }
+//         }
 
-        //5)wiszace spojniki w opisie, zamiana na lowerCase
-        var opis = Get.description(processedModule);
-        opis.texts.everyItem().changecase(ChangecaseMode.LOWERCASE);
-        opis.contents = opis.contents.replace(/(?<=(?:w|z|i|od|do|na|a|u|o|po))\s/gmi, SpecialCharacters.NONBREAKING_SPACE);//TODO sprawdzić
+//         //5)wiszace spojniki w opisie, zamiana na lowerCase
+//         var opis = Get.description(processedModule);
+//         opis.texts.everyItem().changecase(ChangecaseMode.LOWERCASE);
+//         opis.contents = opis.contents.replace(/(?<=(?:w|z|i|od|do|na|a|u|o|po))\s/gmi, SpecialCharacters.NONBREAKING_SPACE);//TODO sprawdzić
 
-        //6)wstaw brak w foto jesli nie ma lacza
-        if(Get.link(processedModule).isValid == false){
-            var nrfoto = Get.assignedImage(processedModule);
-            Set.missingImage(processedModule, nrfoto);
-        }
+//         //6)wstaw brak w foto jesli nie ma lacza
+//         if (Get.link(processedModule).isValid == false) {
+//             var nrfoto = Get.assignedImage(processedModule);
+//             Set.missingImage(processedModule, nrfoto);
+//         }
 
-        //7)wstaw piktogramy w ramke/ogarnij akcje
-        var promoArray = Get.promotions(processedModule);
-        Set.promotion(processedModule, promoArray);
+//         //7)wstaw piktogramy w ramke/ogarnij akcje
+//         var promoArray = Get.promotions(processedModule);
+//         Set.promotion(processedModule, promoArray);
 
-        //8)uzupelnij dane piktogramow
-        if(promoArray.indexOf("PZCena") != -1 || promoArray.indexOf("PZRabat") != -1){
-            var promoData = Get.promotionData(processedModule);
-            Set.promotionData(processedModule, promoData);
-        }
-        //9)Następny i zmień nazwę zadania
-        if(onModule/moduleCount != 1){
-            onModule+=1;
-            task.name = "ECC: Przetwarzanie, "+onModule+"/"+moduleCount;
-            return
-        }else{
-            //10)Jeśli onModule/moduleCount == 1, usuń listener, usuń zadanie, alert że skończył, flaga jako insertLabel na dokumencie, elo.
-            return function(){
-                task.eventListeners.everyItem().remove();
-                task.remove();
-                app.activeDocument.insertLabel("alreadyProcessed", "true");
-                app.activeDocument.save(app.activeDocument.filePath);
-                alert("Wykonano automatyczne przetwarzanie.");
-            }
-        }
-    })
+//         //8)uzupelnij dane piktogramow
+//         if (promoArray.indexOf("PZCena") != -1 || promoArray.indexOf("PZRabat") != -1) {
+//             var promoData = Get.promotionData(processedModule);
+//             Set.promotionData(processedModule, promoData);
+//         }
+//         //9)Następny i zmień nazwę zadania
+//         if (onModule / moduleCount != 1) {
+//             onModule += 1;
+//             task.name = "ECC: Przetwarzanie, " + onModule + "/" + moduleCount;
+//             return
+//         } else {
+//             //10)Jeśli onModule/moduleCount == 1, usuń listener, usuń zadanie, alert że skończył, flaga jako insertLabel na dokumencie, elo.
+//             return function () {
+//                 task.eventListeners.everyItem().remove();
+//                 task.remove();
+//                 app.activeDocument.insertLabel("alreadyProcessed", "true");
+//                 app.activeDocument.save(app.activeDocument.filePath);
+//                 alert("Wykonano automatyczne przetwarzanie.");
+//             }
+//         }
+//     })
 
-}
+// }
